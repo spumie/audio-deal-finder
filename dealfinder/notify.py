@@ -90,6 +90,9 @@ def dispatch(cfg: dict, verdicts: list[Verdict], log=print):
     n = cfg["notify"]
     cutoff = TIER_ORDER.index(n.get("instant_min_tier", "KEEPER"))
     instant = [v for v in verdicts if v.rank <= cutoff]
+    cap = n.get("max_instant_per_run", 6)
+    overflow = instant[cap:]
+    instant = instant[:cap]
     topic = (os.getenv(n["ntfy_topic_env"]) or "").strip()
     if not topic:
         log("ntfy: NTFY_TOPIC secret is missing or empty, no phone alerts sent")
@@ -98,6 +101,14 @@ def dispatch(cfg: dict, verdicts: list[Verdict], log=print):
         for v in instant:
             try:
                 send_ntfy(topic, v)
+            except Exception as ex:  # noqa: BLE001
+                log(f"ntfy failed: {ex}")
+        if overflow:
+            try:
+                requests.post("https://ntfy.sh/", timeout=15, json={
+                    "topic": topic, "priority": 3,
+                    "title": f"+{len(overflow)} more audio finds this scan",
+                    "message": "\n".join(f"{TIER_EMOJI[v.tier]} {v.listing.title[:60]}" for v in overflow[:15])})
             except Exception as ex:  # noqa: BLE001
                 log(f"ntfy failed: {ex}")
     hook = os.getenv(n["discord_webhook_env"])

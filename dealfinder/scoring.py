@@ -153,10 +153,14 @@ def evaluate(listing: Listing, guide: list[GuideEntry], cfg: dict) -> Optional[V
     text = listing.text
     if _any(cfg.get("exclude_words", []), listing.title):
         return None
+    if _any(cfg.get("modern_words", []), listing.title):
+        return None
     cautions = _any(cfg.get("caution_words", []), text)
 
     entry, model = match(listing, guide)
-    is_part = bool(_any(cfg.get("part_words", []), listing.title))
+    # "Technics SL-1200 with dust cover" is a turntable, not a cover: only look before with/w/+/&.
+    head = re.split(r"\s(?:with|w/|w\.|includes?|including|plus|\+|&)\s", listing.title, maxsplit=1, flags=re.I)[0]
+    is_part = bool(_any(cfg.get("part_words", []), head))
     if is_part:
         entry, model = None, ""
     price = listing.price
@@ -167,7 +171,7 @@ def evaluate(listing: Listing, guide: list[GuideEntry], cfg: dict) -> Optional[V
         return None
 
     if entry is None:
-        if is_part or _any(cfg.get("modern_words", []), listing.title):
+        if is_part:
             return None
         brands = cfg.get("priority_brands", [])
         hit = [b for b in brands if re.search(_word(b), listing.title, re.I)]
@@ -177,6 +181,11 @@ def evaluate(listing: Listing, guide: list[GuideEntry], cfg: dict) -> Optional[V
                            f"Cheap {hit[0]}, model not in price guide")
         return None
 
+    if price < entry.low * a.get("min_price_pct_of_low", 15) / 100:
+        if listing.source != "Craigslist":
+            return None
+        return Verdict("CHECK", listing, entry, model, price, price / entry.mid, None, cautions,
+                       f"Suspiciously cheap for a {entry.brand} {model}: could be a steal, or parts/accessory")
     ship = listing.shipping
     if listing.shipped and ship is None:
         ship = a["ship_estimate"]["bulky" if entry.bulky else "normal"]

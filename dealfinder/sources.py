@@ -120,15 +120,19 @@ def ebay(cfg: dict, terms: list[str], local: bool) -> list[Listing]:
     out = []
     for q in terms:
         for it in _ebay_search(cfg, q, local):
-            price = float(it.get("price", {}).get("value", 0) or 0)
+            price = float(it.get("price", {}).get("value", 0) or 0) or None
             ship = None
             opts = it.get("shippingOptions") or []
             if not local and opts and "shippingCost" in opts[0]:
                 ship = float(opts[0]["shippingCost"]["value"])
             loc = it.get("itemLocation", {})
+            if local:
+                st, pc = loc.get("stateOrProvince", ""), loc.get("postalCode", "")
+                if (st and st.upper() not in ("AZ", "ARIZONA")) or (pc and not pc.startswith(("85", "86"))):
+                    continue
             out.append(Listing(
                 "eBay local" if local else "eBay", it["itemId"], it.get("title", ""), it.get("itemWebUrl", ""),
-                price, ", ".join(x for x in (loc.get("city"), loc.get("stateOrProvince")) if x),
+                price, ", ".join(x for x in (loc.get("city"), loc.get("stateOrProvince"), loc.get("postalCode")) if x),
                 shipping=ship, shipped=not local, image=(it.get("image") or {}).get("imageUrl", ""),
                 posted=it.get("itemCreationDate", "")))
         time.sleep(0.5)

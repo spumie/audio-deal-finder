@@ -54,6 +54,9 @@ alerts:
   # Shipped (non-local) items: estimated freight added to price when the seller doesn't list it
   ship_estimate: {bulky: 175, normal: 45}
   max_ship_cost: 250        # ignore shipped items whose shipping alone is over this
+  # A price this far under the guide's LOW end is almost always a part, manual or ad, not the unit.
+  # eBay listings below it are skipped; Craigslist ones drop to CHECK ("suspiciously cheap").
+  min_price_pct_of_low: 15
 
 # Words that mean the listing isn't a real sale, or is junk.
 exclude_words: [wanted, wtb, "looking for", "buying", "we buy", "i buy", "cash for", "repair service",
@@ -61,14 +64,23 @@ exclude_words: [wanted, wtb, "looking for", "buying", "we buy", "i buy", "cash f
                 "reproduction", "replica", "grill cloth only", "manual only", "decal", "sticker", "foam kit"]
 # Title words meaning it's a part/accessory, not the whole unit (not valued with the guide).
 part_words: [tweeter, tweeters, woofer, woofers, drivers, driver, crossover, crossovers, grille, grilles,
-             grill, grills, "cabinet only", "cabinets only", subwoofer, sub, stand, stands, remote, manual,
-             knob, knobs, bulb, lamps, "dust cover", cover, cartridge, stylus, needle, belt, "power cord",
-             faceplate, "face plate", "speaker wire", "parts only"]
+             grill, grills, "cabinet only", "cabinets only", "case only", "speaker only", "horn only", subwoofer,
+             sub, stand, stands, remote, manual, manuals, "owner's manual", "owners manual", "service manual",
+             "service information", schematic, schematics, brochure, brochures, catalog, "print ad", ad, clipping,
+             magazine, poster, flyer, "spec sheet", knob, knobs, bulb, bulbs, lamp, lamps, led, leds, kit,
+             "dust cover", cover, cartridge, stylus, needle, belt, "power cord", cable, harness, plug, jack,
+             faceplate, "face plate", "speaker wire", "parts only", part, replacement, fits, "direct fit",
+             screw, screws, washers, feet, footers, foot, pot, potentiometer, board, pcb, capacitor, capacitors,
+             "cap kit", "recap kit", transistor, transistors, fuse, relay, switch, meter, "dial glass", glass,
+             lens, horn, mount, bracket, handle, handles, "side panel", "side panels", badge, emblem, logo,
+             nameplate, decal, sticker, shirt, "t-shirt", hat, sign, "single speaker", "one speaker", duplex,
+             "tone selector", "tuning string", "dial cord", "dial string", "meter lamp"]
 # Title words meaning modern gear: skip it unless it matches the price guide.
 modern_words: ["cd player", "compact disc", dvd, "blu-ray", bluray, "center channel", "home theater",
                "home theatre", surround, "7 channel", "5.1", "7.1", hdmi, "av receiver", "a/v receiver",
                airplay, wifi, "wi-fi", "smart", "tv", car, "6.5\"", "4x6", "6x9", karaoke, "pa speaker",
-               "dj ", powered, bluetooth, "mini system", "shelf system", boombox]
+               "dj ", powered, bluetooth, "mini system", "shelf system", boombox, portable, wireless,
+               waterproof, "smart speaker", google, nest, alexa, echo, soundlink, "extra bass", sonos]
 # For unknown models, at least one of these must appear for a "check it" alert.
 vintage_words: [vintage, 70s, "70's", 1970, 1971, 1972, 1973, 1974, 1975, 1976, 1977, 1978, 1979, 80s, 1980,
                 1981, 1982, "silver face", silverface, "wood case", "wood cabinet", "walnut", "made in japan",
@@ -90,6 +102,7 @@ notify:
   # Lowest tier that triggers an instant push. Lower tiers only go in the digest.
   # Tiers (best first): STEAL, RARE, DEAL, KEEPER, CHECK
   instant_min_tier: KEEPER
+  max_instant_per_run: 6              # more than this in one scan -> top 6 + one summary push
 
 # every_minutes: how often a source is checked, even if the scan runs more often.
 sources:

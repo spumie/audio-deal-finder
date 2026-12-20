@@ -45,13 +45,13 @@
 - {brand: Marantz, models: ["Imperial 7", "Imperial 8", "Imperial 9"], type: speaker, low: 250, high: 500, keeper: 6, bulky: true}
 - {brand: Marantz, models: ["HD-880", "HD-770", "HD-660", "Design Series"], type: speaker, low: 400, high: 800, keeper: 7, bulky: true}
 - {brand: Coral, models: ["Flat 8", "Flat-8", "BX-1000", "X-VII", "X-III", "Beta 10", "DX-11"], type: speaker, low: 1000, high: 3000, keeper: 9, bulky: true, rare: true}
-- {brand: Coral, models: ["3-way", "three way", "CX-", "BX-", "FX-", "speaker"], type: speaker, low: 200, high: 500, keeper: 6, bulky: true}
+- {brand: Coral, models: ["3-way", "three way", "CX-", "BX-", "FX-"], type: speaker, low: 200, high: 500, keeper: 6, bulky: true}
 - {brand: Klipsch, models: ["Klipschorn", "K-horn", "Khorn"], type: speaker, low: 3000, high: 6000, keeper: 10, bulky: true, rare: true}
 - {brand: Klipsch, models: ["La Scala", "Belle", "Belle Klipsch"], type: speaker, low: 2000, high: 4000, keeper: 9, bulky: true, rare: true}
 - {brand: Klipsch, models: ["Cornwall"], type: speaker, low: 1500, high: 2600, keeper: 9, bulky: true}
 - {brand: Klipsch, models: ["Heresy"], type: speaker, low: 700, high: 1200, keeper: 8, bulky: true}
 - {brand: Klipsch, models: ["Forte", "Chorus", "Quartet", "KG4", "KG5"], type: speaker, low: 450, high: 1400, keeper: 7, bulky: true}
-- {brand: Altec, models: ["Model 19=2500-4000", "Model Nineteen=2500-4000", "Model 14=1200-2000", "Model 15=1300-2200", "Valencia=2500-4500", "Flamenco=2500-4500", "Barcelona=2500-4500", "A7=3000-5000", "A5=4000-7000", "604=2000-4000"], type: speaker, low: 1500, high: 4500, keeper: 10, bulky: true, rare: true}
+- {brand: Altec, models: ["Model 19=2500-4000", "Model Nineteen=2500-4000", "Model 14=1200-2000", "Model 15=1300-2200", "Valencia=2500-4500", "Flamenco=2500-4500", "Barcelona=2500-4500", "A7=3000-5000", "A5=4000-7000"], type: speaker, low: 1500, high: 4500, keeper: 10, bulky: true, rare: true}
 - {brand: Altec, models: ["Santana", "Stonehenge", "Malibu", "Segovia"], type: speaker, low: 400, high: 900, keeper: 7, bulky: true}
 - {brand: KLH, models: ["Model Five", "Model 5", "Model Twelve", "Model 12", "Model Nine", "Model 9"], type: speaker, low: 500, high: 1200, keeper: 8, bulky: true}
 - {brand: KLH, models: ["Model Six", "Model 6", "Model Seventeen", "Model 17", "Model Twenty", "Model 23"], type: speaker, low: 250, high: 550, keeper: 7, bulky: true}
