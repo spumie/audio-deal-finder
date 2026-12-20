@@ -215,17 +215,17 @@ def evaluate(listing: Listing, guide: list[GuideEntry], cfg: dict) -> Optional[V
                            f"Cheap {hit[0]}, model not in price guide")
         return None
 
-    if price < entry.low * a.get("min_price_pct_of_low", 15) / 100:
-        if listing.source != "Craigslist":
-            return None
-        return Verdict("CHECK", listing, entry, model, price, price / entry.mid, None, cautions,
-                       f"Suspiciously cheap for a {entry.brand} {model}: could be a steal, or parts/accessory")
     broken = _any(cfg.get("broken_words", []), listing.title)
     if broken:
         # Non-working units are worth roughly a third of a working one; no keeper/rare framing.
         from dataclasses import replace
         f = a.get("broken_value_pct", 35) / 100
         entry = replace(entry, low=entry.low * f, high=entry.high * f, keeper=0, rare=False)
+    if price < entry.low * a.get("min_price_pct_of_low", 15) / 100:
+        if listing.source != "Craigslist":
+            return None
+        return Verdict("CHECK", listing, entry, model, price, price / entry.mid, None, cautions,
+                       f"Suspiciously cheap for a {entry.brand} {model}: could be a steal, or parts/accessory")
     ship = listing.shipping
     if listing.shipped and ship is None:
         ship = a["ship_estimate"]["bulky" if entry.bulky else "normal"]
