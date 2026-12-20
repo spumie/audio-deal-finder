@@ -65,6 +65,9 @@ def collect(cfg: dict, only: set | None, state: dict) -> list[Listing]:
         "estatesales": lambda: sources.estatesales(cfg, brands),
         "shopgoodwill": lambda: sources.shopgoodwill(cfg, [t for t in terms if "vintage" not in t]),
     }
+    if sc.get("fb_email", {}).get("enabled"):
+        from .fbmail import fb_email
+        jobs["fb_email"] = lambda: fb_email(cfg)
     if sc.get("facebook", {}).get("enabled"):
         from .facebook import facebook
         jobs["facebook"] = lambda: facebook(cfg, terms[:8])
