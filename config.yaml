@@ -53,6 +53,7 @@ alerts:
   keeper_max_ratio: 1.00    # ...when priced at or under market middle
   rare_max_ratio: 1.00      # rare items alert at or under market middle
   cheap_priority_max: 150   # unknown model from a priority brand at/under this price -> "check it"
+  broken_value_pct: 35      # a "for parts / not working" unit is worth ~35% of a working one
   min_profit: 100           # skip "deal" alerts where estimated flip profit is under this
   resale_fee_pct: 13        # eBay-ish fees if you resell by shipping; local resale has none
   # Shipped (non-local) items: estimated freight added to price when the seller doesn't list it
@@ -94,6 +95,10 @@ vintage_words: [vintage, 70s, "70's", 1970, 1971, 1972, 1973, 1974, 1975, 1976, 
 later_model_patterns: ["re:\\bVSX[\\s-]?\\d", "re:\\bKR[\\s-]?[AV][\\s-]?\\d", "re:\\bRX[\\s-]?V\\d", "re:\\bSR[\\s-]?\\d{3,4}\\b",
                        "re:\\bSX[\\s-]?\\d{3}[A-Z]{1,2}\\b", "re:\\bAVR\\b", "re:\\bdigital\\b", "re:\\bquartz\\b",
                        "re:\\bremote\\b", "re:\\bCD\\b"]
+
+# Titles with these are valued as non-working units (broken_value_pct of the guide price).
+broken_words: ["for parts", "parts only", "not working", "non working", "non-working", "no sound", "broken",
+               "for repair", "does not work", "doesn't work", "dead", "parts or repair", "parts/repair"]
 
 # Words that lower confidence (still alerted, but marked)
 caution_words: [parts, "not working", "needs work", "needs repair", "needs service", "needs cleaning", "needs tlc", "needs some", "for repair", "as is", "as-is", "untested", "no sound", "broken",
