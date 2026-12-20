@@ -23,6 +23,7 @@ Every alert gives you two numbers:
 | Craigslist (Phoenix, 40 mi around Scottsdale) | ✅ Works, tested live | The same JSON feed the Craigslist site uses, newest first |
 | eBay local pickup (40 mi) | ✅ Built, needs your free key | Official eBay Browse API |
 | eBay nationwide (shipped) | ✅ Built, needs your free key | Same API. Shipping is added to the cost, so only strong finds get through. |
+| ShopGoodwill.com (nationwide auctions) | ✅ Works, tested live | Hourly. Auctions alert only in their last ~8 hours (current bid shown; final will be higher). Buy Now items anytime. Pickup-only lots skipped. Shipping estimated. |
 | EstateSales.net | ✅ Works, tested live | Reads each sale's description **and photo captions** for brand names. Checked every 3 hours. |
 | Facebook Marketplace | ⚠️ Your computer only | Requires a login. See "Facebook" below. |
 | OfferUp | ❌ Blocked | Bot protection blocks automated access. Use OfferUp's saved-search alerts in its app. |
@@ -80,6 +81,13 @@ three options, best first:
    **Risk:** this is against Facebook's terms, and FB may challenge or restrict the account. It
    searches only 8 terms every 45 minutes to stay gentle.
 3. Keep sending screenshots to the project thread, as you do now.
+
+## 1970s only
+`config.yaml` has `era: [1970, 1979]`. Every model in `price_guide.yaml` has production `years`, and
+models made entirely outside the era are ignored (e.g. Nakamichi Dragon, JBL 4408A, Marantz Model 7).
+Models that span the 70s (e.g. Klipsch Heresy, Yamaha NS-1000M) still count. For unknown models, titles
+naming a non-70s year/decade ("1986", "80s") or 80s-style model numbers (VSX-, KR-A, RX-V...) are skipped.
+Change `era` to e.g. `[1965, 1985]` any time to widen it.
 
 ## Tuning
 - **`price_guide.yaml` is the brain.** Its values are starting estimates (Dec 2026), not verified

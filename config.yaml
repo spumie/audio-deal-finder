@@ -7,6 +7,10 @@ home:
   lon: -111.9261
   radius_miles: 40
 
+# Only gear made in these years. Each price-guide model has production years; listings
+# for models outside this range are ignored. Use [1960, 1989] to widen it later.
+era: [1970, 1979]
+
 # Brands you care about most. Unknown models from these brands still get flagged when cheap.
 priority_brands: [Pioneer, Yamaha, Sansui, Kenwood, Marantz]
 
@@ -82,9 +86,14 @@ modern_words: ["cd player", "compact disc", dvd, "blu-ray", bluray, "center chan
                "dj ", powered, bluetooth, "mini system", "shelf system", boombox, portable, wireless,
                waterproof, "smart speaker", google, nest, alexa, echo, soundlink, "extra bass", sonos]
 # For unknown models, at least one of these must appear for a "check it" alert.
-vintage_words: [vintage, 70s, "70's", 1970, 1971, 1972, 1973, 1974, 1975, 1976, 1977, 1978, 1979, 80s, 1980,
-                1981, 1982, "silver face", silverface, "wood case", "wood cabinet", "walnut", "made in japan",
-                "reel to reel", "reel-to-reel", "classic", "retro", "old school", "estate"]
+vintage_words: [vintage, 70s, "70's", 1970, 1971, 1972, 1973, 1974, 1975, 1976, 1977, 1978, 1979,
+                "silver face", silverface, "silver-face", "wood case", "wood cabinet", walnut, "made in japan",
+                "reel to reel", "reel-to-reel", "quadraphonic", "quad receiver", "estate", "retro", "classic"]
+
+# Model-number styles from the 80s and later (regexes). Unknown models matching these are skipped.
+later_model_patterns: ["re:\\bVSX[\\s-]?\\d", "re:\\bKR[\\s-]?[AV][\\s-]?\\d", "re:\\bRX[\\s-]?V\\d", "re:\\bSR[\\s-]?\\d{3,4}\\b",
+                       "re:\\bSX[\\s-]?\\d{3}[A-Z]{1,2}\\b", "re:\\bAVR\\b", "re:\\bdigital\\b", "re:\\bquartz\\b",
+                       "re:\\bremote\\b", "re:\\bCD\\b"]
 
 # Words that lower confidence (still alerted, but marked)
 caution_words: [parts, "not working", "for repair", "as is", "as-is", "untested", "no sound", "broken",
@@ -109,5 +118,6 @@ sources:
   craigslist: {enabled: true, category: sss}
   ebay_local: {enabled: true}                       # needs EBAY_CLIENT_ID / EBAY_CLIENT_SECRET
   ebay_shipped: {enabled: true, every_minutes: 60}  # nationwide; only strong finds survive shipping math
-  estatesales: {enabled: true, every_minutes: 180}  # EstateSales.net descriptions + photo captions
+  estatesales: {enabled: true, every_minutes: 180}
+  shopgoodwill: {enabled: true, every_minutes: 60}  # nationwide auctions, alerts only in the last ~8 hours  # EstateSales.net descriptions + photo captions
   facebook: {enabled: false, every_minutes: 45}     # ONLY on your own computer, see README

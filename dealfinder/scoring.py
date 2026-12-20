@@ -43,6 +43,7 @@ class GuideEntry:
     rare: bool = False
     bulky: bool = False
     aliases: list = field(default_factory=list)
+    years: list = field(default_factory=lambda: [1900, 2100])
     _brand_re: re.Pattern = None
     _model_res: list = None
 
@@ -143,9 +144,39 @@ def match(listing: Listing, guide: list[GuideEntry]) -> tuple[Optional[GuideEntr
     return best, best_model
 
 
+def in_era(entry: GuideEntry, cfg: dict) -> bool:
+    lo, hi = cfg.get("era", [1900, 2100])
+    a, b = entry.years
+    return a <= hi and b >= lo
+
+
+_YEAR = re.compile(r"(?<!\d)(19[5-9]\d|20[0-2]\d)(?!\d)|(?<![\d'])'?([5-9]0)'?s(?![a-z])", re.I)
+
+
+def wrong_era(title: str, cfg: dict) -> bool:
+    """True if the title names a year or decade, and none of them falls inside the era."""
+    lo, hi = cfg.get("era", [1900, 2100])
+    years = []
+    for full, dec in _YEAR.findall(title):
+        if full:
+            years.append((int(full), int(full)))
+        elif dec:
+            d = 1900 + int(dec)
+            years.append((d, d + 9))
+    return bool(years) and not any(a <= hi and b >= lo for a, b in years)
+
+
 def _any(words, text):
-    return [str(w) for w in words if re.search(r"(?<![a-z0-9])" + re.escape(str(w).lower().strip()) + r"(?![a-z0-9])",
-                                          text.lower())]
+    """Whole-word match. Patterns starting with 're:' are regexes."""
+    out = []
+    for w in words:
+        w = str(w)
+        if w.startswith("re:"):
+            if re.search(w[3:], text, re.I):
+                out.append(w)
+        elif re.search(r"(?<![a-z0-9])" + re.escape(w.lower().strip()) + r"(?![a-z0-9])", text.lower()):
+            out.append(w)
+    return out
 
 
 def evaluate(listing: Listing, guide: list[GuideEntry], cfg: dict) -> Optional[Verdict]:
@@ -163,6 +194,8 @@ def evaluate(listing: Listing, guide: list[GuideEntry], cfg: dict) -> Optional[V
     is_part = bool(_any(cfg.get("part_words", []), head))
     if is_part:
         entry, model = None, ""
+    if entry is not None and not in_era(entry, cfg):
+        return None
     price = listing.price
     if price is None or price <= 0:
         # Free or no price: interesting only if it names known gear.
@@ -171,7 +204,8 @@ def evaluate(listing: Listing, guide: list[GuideEntry], cfg: dict) -> Optional[V
         return None
 
     if entry is None:
-        if is_part:
+        # Unknown model: trust a year/decade in the title, and want a vintage-ish hint.
+        if is_part or wrong_era(listing.title, cfg) or _any(cfg.get("later_model_patterns", []), listing.title):
             return None
         brands = cfg.get("priority_brands", [])
         hit = [b for b in brands if re.search(_word(b), listing.title, re.I)]

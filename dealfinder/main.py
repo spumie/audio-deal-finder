@@ -63,6 +63,7 @@ def collect(cfg: dict, only: set | None, state: dict) -> list[Listing]:
         "ebay_local": lambda: sources.ebay(cfg, terms, local=True),
         "ebay_shipped": lambda: sources.ebay(cfg, [t for t in terms if "vintage" not in t], local=False),
         "estatesales": lambda: sources.estatesales(cfg, brands),
+        "shopgoodwill": lambda: sources.shopgoodwill(cfg, [t for t in terms if "vintage" not in t]),
     }
     if sc.get("facebook", {}).get("enabled"):
         from .facebook import facebook

@@ -213,3 +213,54 @@ def estatesales(cfg: dict, brands: list[str], max_sales=80) -> list[Listing]:
             out.append(l)
         time.sleep(2)
     return out
+
+
+# ---------------------------------------------------------------- ShopGoodwill (nationwide auctions)
+SGW_API = "https://buyerapi.shopgoodwill.com/api/Search/ItemListing"
+
+
+def shopgoodwill(cfg: dict, terms: list[str], hours_left_max: float = 8) -> list[Listing]:
+    """Auctions only become alert-worthy near the end (the current bid is meaningless days out),
+    so only auctions ending within `hours_left_max` hours, or Buy Now items, are returned."""
+    from datetime import datetime, timedelta, timezone
+    out, seen = [], set()
+    # ShopGoodwill times are US Pacific; Arizona/Pacific differ by <=1h, close enough here.
+    now = datetime.now(timezone.utc) - timedelta(hours=8)
+    for q in terms:
+        body = {"searchText": q, "selectedCategoryIds": "", "page": 1, "pageSize": 40, "sortColumn": "1",
+                "sortDescending": False, "isSize": False, "isWeddingCatagory": "false",
+                "isMultipleCategoryIds": False, "isFromHeaderMenuTab": False, "layout": "grid",
+                "isFromHomePage": False, "categoryId": 0, "categoryLevel": 0, "categoryLevelNo": "1",
+                "closedAuctionDaysBack": "7", "closedAuctionEndingDate": "1/1/0001",
+                "highQualityItemsOnly": False, "isFromRecentAuction": False, "lowPrice": "0",
+                "highPrice": "999999", "partNumber": "", "useBuyerPrefs": "true", "searchUSAOnly": "true",
+                "searchBuyNowOnly": "", "searchNoPicturesItems": "", "searchCanadaOnly": "false",
+                "searchOfficeOnly": "", "savedSearchId": 0, "selectedGroup": "", "selectedSellerIds": "",
+                "searchDescriptions": "false", "showOnlyFavoriteSeller": False, "catIds": ""}
+        r = S.post(SGW_API, json=body, timeout=25, headers={"Origin": "https://shopgoodwill.com",
+                                                              "Referer": "https://shopgoodwill.com/"})
+        r.raise_for_status()
+        for it in (r.json().get("searchResults") or {}).get("items") or []:
+            iid = str(it.get("itemId"))
+            title = (it.get("title") or "").strip()
+            if iid in seen or re.search(r"\bpick[\s-]?up\b|local pickup", title, re.I):
+                continue  # pickup-only lots could be anywhere in the US
+            seen.add(iid)
+            buy_now = float(it.get("buyNowPrice") or 0)
+            bid = float(it.get("currentPrice") or 0)
+            try:
+                end = datetime.fromisoformat(it["endTime"]).replace(tzinfo=timezone.utc)
+                hours = (end - now).total_seconds() / 3600
+            except (KeyError, ValueError):
+                hours = 999
+            if not buy_now and not (0 < hours <= hours_left_max):
+                continue
+            price = buy_now or bid
+            note = (f"Buy Now" if buy_now else
+                    f"auction, {it.get('numBids', 0)} bids, ends in {hours:.0f}h — expect the final price higher")
+            img = (it.get("imageURL") or "").replace("\\", "/")
+            l = Listing("ShopGoodwill", iid, title, f"https://shopgoodwill.com/item/{iid}", price, note,
+                        shipped=True, image=img, posted=it.get("startTime", ""))
+            out.append(l)
+        time.sleep(1)
+    return out
