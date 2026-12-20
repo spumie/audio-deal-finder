@@ -90,8 +90,11 @@ def dispatch(cfg: dict, verdicts: list[Verdict], log=print):
     n = cfg["notify"]
     cutoff = TIER_ORDER.index(n.get("instant_min_tier", "KEEPER"))
     instant = [v for v in verdicts if v.rank <= cutoff]
-    topic = os.getenv(n["ntfy_topic_env"])
-    if topic:
+    topic = (os.getenv(n["ntfy_topic_env"]) or "").strip()
+    if not topic:
+        log("ntfy: NTFY_TOPIC secret is missing or empty, no phone alerts sent")
+    else:
+        log(f"ntfy: sending {len(instant)} alert(s) to topic {topic[:3]}…{topic[-2:]} ({len(topic)} chars)")
         for v in instant:
             try:
                 send_ntfy(topic, v)
@@ -109,3 +112,15 @@ def dispatch(cfg: dict, verdicts: list[Verdict], log=print):
         send_email(cfg, subj, verdicts)
     except Exception as ex:  # noqa: BLE001
         log(f"email failed: {ex}")
+
+
+def test_alert(cfg: dict, log=print):
+    topic = (os.getenv(cfg["notify"]["ntfy_topic_env"]) or "").strip()
+    if not topic:
+        log("TEST: NTFY_TOPIC secret is missing or empty. Check the secret name is exactly NTFY_TOPIC.")
+        return
+    log(f"TEST: topic starts '{topic[:3]}', ends '{topic[-2:]}', {len(topic)} characters")
+    r = requests.post("https://ntfy.sh/", json={"topic": topic, "title": "🎧 Test alert from your deal finder",
+                                                 "message": "If you can read this, phone alerts work.",
+                                                 "priority": 4}, timeout=15)
+    log(f"TEST: ntfy answered {r.status_code} {r.text[:200]}")

@@ -3,7 +3,12 @@ name: Vintage audio deal scan
 on:
   schedule:
     - cron: "*/20 * * * *"   # every 20 minutes (GitHub may run it a few minutes late)
-  workflow_dispatch: {}      # "Run workflow" button for a manual scan
+  workflow_dispatch:         # "Run workflow" button for a manual scan
+    inputs:
+      test_alert:
+        description: "Only send a test phone alert"
+        type: boolean
+        default: false
 
 concurrency: { group: scan, cancel-in-progress: false }
 
@@ -31,7 +36,7 @@ jobs:
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
           EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
           EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
-        run: python -m dealfinder
+        run: python -m dealfinder ${{ inputs.test_alert && '--test-alert' || '' }}
       - uses: actions/cache/save@v4
         if: always()
         with:

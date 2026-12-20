@@ -175,7 +175,12 @@ def main():
     ap.add_argument("--show-all", action="store_true", help="print every flagged listing, not only new")
     ap.add_argument("--sources", help="comma list, e.g. craigslist,estatesales")
     ap.add_argument("--loop", type=int, metavar="MIN", help="repeat every MIN minutes")
+    ap.add_argument("--test-alert", action="store_true", help="send one test push and exit")
     args = ap.parse_args()
+    if args.test_alert:
+        from .notify import test_alert
+        test_alert(yaml.safe_load((ROOT / "config.yaml").read_text()), log)
+        return
     while True:
         run_once(args)
         if not args.loop:
