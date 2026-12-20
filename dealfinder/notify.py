@@ -24,8 +24,9 @@ def line(v: Verdict) -> str:
     head = f"{TIER_EMOJI[v.tier]} {v.tier}: {l.title} ({price})"
     parts = [head]
     if e:
-        parts.append(f"Market ${e.low:,.0f}-{e.high:,.0f} · flip profit ~${v.est_profit:,.0f} · "
-                     f"keeper {stars(e.keeper)} ({e.keeper}/10)")
+        flip = (f"flip profit ~${v.est_profit:,.0f}" if v.est_profit is not None and v.est_profit > 0
+                else "no flip margin (keeper buy)")
+        parts.append(f"Market ${e.low:,.0f}-{e.high:,.0f} · {flip} · keeper {stars(e.keeper)} ({e.keeper}/10)")
     parts.append(f"{v.reason} · {l.source}{' · ' + l.location if l.location else ''}")
     if v.cautions:
         parts.append("⚠️ " + ", ".join(v.cautions))

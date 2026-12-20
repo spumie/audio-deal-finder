@@ -96,7 +96,7 @@ later_model_patterns: ["re:\\bVSX[\\s-]?\\d", "re:\\bKR[\\s-]?[AV][\\s-]?\\d", "
                        "re:\\bremote\\b", "re:\\bCD\\b"]
 
 # Words that lower confidence (still alerted, but marked)
-caution_words: [parts, "not working", "for repair", "as is", "as-is", "untested", "no sound", "broken",
+caution_words: [parts, "not working", "needs work", "needs repair", "needs service", "needs cleaning", needs, "for repair", "as is", "as-is", "untested", "no sound", "broken",
                 "one speaker", "single speaker", "no grills", "blown"]
 
 notify:
