@@ -32,7 +32,7 @@ Every alert gives you two numbers:
 
 ### 1. Phone alerts (free, 2 min)
 1. Install the **ntfy** app (iOS or Android).
-2. Subscribe to a topic name nobody could guess, like `ryan-hifi-8k3j2q`. Anyone who knows the
+2. Subscribe to a topic name nobody could guess, like `your-random-topic-name`. Anyone who knows the
    name can read it, so keep it random.
 3. Use that name as `NTFY_TOPIC` below.
 
@@ -57,7 +57,7 @@ listings and price drops of 10% or more.
 ### Or run it on your own computer
 ```bash
 pip install -r requirements.txt
-export NTFY_TOPIC=ryan-hifi-8k3j2q EBAY_CLIENT_ID=... EBAY_CLIENT_SECRET=...
+export NTFY_TOPIC=your-random-topic-name EBAY_CLIENT_ID=... EBAY_CLIENT_SECRET=...
 python -m dealfinder --dry-run --show-all   # look first, no alerts sent
 python -m dealfinder --loop 20              # keep scanning every 20 min
 ```
