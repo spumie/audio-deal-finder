@@ -1,0 +1,100 @@
+# Deal finder settings. Secrets (API keys, passwords) go in environment variables, never here.
+
+home:
+  name: Scottsdale, AZ
+  zip: "85251"
+  lat: 33.4942
+  lon: -111.9261
+  radius_miles: 40
+
+# Brands you care about most. Unknown models from these brands still get flagged when cheap.
+priority_brands: [Pioneer, Yamaha, Sansui, Kenwood, Marantz]
+
+# Extra brands that are always worth a look (collectable / high-end).
+watch_brands: [JBL, McIntosh, Klipsch, Altec, Coral, KLH, Luxman, Accuphase, Nakamichi, Tannoy,
+               Technics, Thorens, Garrard, "Acoustic Research", Advent, ESS, Akai, Revox, TEAC,
+               Fisher, Scott, Harman Kardon, Dynaco, Infinity, Polk, Cerwin-Vega, Bang & Olufsen]
+
+# Estate sales naming one of these get the RARE tier (others get CHECK).
+estate_strong_brands: [McIntosh, Marantz, Sansui, JBL, Klipsch, Altec, Nakamichi, Coral, Luxman, Accuphase,
+                       Tannoy, KLH, Thorens, Garrard, Revox, "Acoustic Research"]
+
+# Search terms sent to each source. Brand names alone catch the most; add specific models freely.
+search_terms:
+  - pioneer speakers
+  - pioneer receiver
+  - sansui
+  - marantz
+  - kenwood receiver
+  - kenwood speakers
+  - yamaha speakers vintage
+  - yamaha receiver
+  - jbl speakers
+  - klipsch
+  - mcintosh
+  - coral speakers
+  - klh
+  - altec
+  - nakamichi
+  - vintage stereo
+  - vintage speakers
+  - stereo receiver
+  - reel to reel
+
+# Alert thresholds. "ratio" = asking price / middle of the price-guide range.
+alerts:
+  steal_ratio: 0.50         # at or under half of market -> STEAL
+  deal_ratio: 0.75          # at or under 75% of market -> GOOD DEAL
+  keeper_min_score: 8       # keeper score that earns a "worth keeping" alert at a fair price
+  keeper_max_ratio: 1.00    # ...when priced at or under market middle
+  rare_max_ratio: 1.00      # rare items alert at or under market middle
+  cheap_priority_max: 150   # unknown model from a priority brand at/under this price -> "check it"
+  min_profit: 100           # skip "deal" alerts where estimated flip profit is under this
+  resale_fee_pct: 13        # eBay-ish fees if you resell by shipping; local resale has none
+  # Shipped (non-local) items: estimated freight added to price when the seller doesn't list it
+  ship_estimate: {bulky: 175, normal: 45}
+  max_ship_cost: 250        # ignore shipped items whose shipping alone is over this
+
+# Words that mean the listing isn't a real sale, or is junk.
+exclude_words: [wanted, wtb, "looking for", "buying", "we buy", "i buy", "cash for", "repair service",
+                "repair shop", "car audio", "subwoofer box", "bluetooth speaker", "soundbar",
+                "reproduction", "replica", "grill cloth only", "manual only", "decal", "sticker", "foam kit"]
+# Title words meaning it's a part/accessory, not the whole unit (not valued with the guide).
+part_words: [tweeter, tweeters, woofer, woofers, drivers, driver, crossover, crossovers, grille, grilles,
+             grill, grills, "cabinet only", "cabinets only", subwoofer, sub, stand, stands, remote, manual,
+             knob, knobs, bulb, lamps, "dust cover", cover, cartridge, stylus, needle, belt, "power cord",
+             faceplate, "face plate", "speaker wire", "parts only"]
+# Title words meaning modern gear: skip it unless it matches the price guide.
+modern_words: ["cd player", "compact disc", dvd, "blu-ray", bluray, "center channel", "home theater",
+               "home theatre", surround, "7 channel", "5.1", "7.1", hdmi, "av receiver", "a/v receiver",
+               airplay, wifi, "wi-fi", "smart", "tv", car, "6.5\"", "4x6", "6x9", karaoke, "pa speaker",
+               "dj ", powered, bluetooth, "mini system", "shelf system", boombox]
+# For unknown models, at least one of these must appear for a "check it" alert.
+vintage_words: [vintage, 70s, "70's", 1970, 1971, 1972, 1973, 1974, 1975, 1976, 1977, 1978, 1979, 80s, 1980,
+                1981, 1982, "silver face", silverface, "wood case", "wood cabinet", "walnut", "made in japan",
+                "reel to reel", "reel-to-reel", "classic", "retro", "old school", "estate"]
+
+# Words that lower confidence (still alerted, but marked)
+caution_words: [parts, "not working", "for repair", "as is", "as-is", "untested", "no sound", "broken",
+                "one speaker", "single speaker", "no grills", "blown"]
+
+notify:
+  ntfy_topic_env: NTFY_TOPIC          # free phone push via the ntfy app (ntfy.sh)
+  discord_webhook_env: DISCORD_WEBHOOK_URL
+  email:
+    to_env: ALERT_EMAIL_TO
+    smtp_host: smtp.gmail.com
+    smtp_port: 587
+    user_env: SMTP_USER
+    password_env: SMTP_PASSWORD       # for Gmail, an App Password
+  # Lowest tier that triggers an instant push. Lower tiers only go in the digest.
+  # Tiers (best first): STEAL, RARE, DEAL, KEEPER, CHECK
+  instant_min_tier: KEEPER
+
+# every_minutes: how often a source is checked, even if the scan runs more often.
+sources:
+  craigslist: {enabled: true, category: sss}
+  ebay_local: {enabled: true}                       # needs EBAY_CLIENT_ID / EBAY_CLIENT_SECRET
+  ebay_shipped: {enabled: true, every_minutes: 60}  # nationwide; only strong finds survive shipping math
+  estatesales: {enabled: true, every_minutes: 180}  # EstateSales.net descriptions + photo captions
+  facebook: {enabled: false, every_minutes: 45}     # ONLY on your own computer, see README

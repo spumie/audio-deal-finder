@@ -1,0 +1,5 @@
+requests>=2.31
+pyyaml>=6.0
+beautifulsoup4>=4.12
+# Optional, only for the Facebook Marketplace scanner on your own computer:
+# playwright>=1.45

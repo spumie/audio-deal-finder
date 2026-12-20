@@ -1,0 +1,206 @@
+"""Match listings against the price guide and decide whether they deserve an alert."""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+from typing import Optional
+
+TIER_ORDER = ["STEAL", "RARE", "DEAL", "KEEPER", "CHECK"]
+TIER_EMOJI = {"STEAL": "🔥", "RARE": "💎", "DEAL": "💰", "KEEPER": "🎧", "CHECK": "👀"}
+
+
+@dataclass
+class Listing:
+    source: str
+    id: str
+    title: str
+    url: str
+    price: Optional[float]
+    location: str = ""
+    description: str = ""
+    shipping: Optional[float] = None   # None = local pickup or unknown
+    shipped: bool = False              # True = item would have to be shipped to you
+    image: str = ""
+    posted: str = ""
+
+    @property
+    def key(self) -> str:
+        return f"{self.source}:{self.id}"
+
+    @property
+    def text(self) -> str:
+        return f"{self.title} {self.description}"
+
+
+@dataclass
+class GuideEntry:
+    brand: str
+    models: list
+    type: str
+    low: float
+    high: float
+    keeper: int = 5
+    rare: bool = False
+    bulky: bool = False
+    aliases: list = field(default_factory=list)
+    _brand_re: re.Pattern = None
+    _model_res: list = None
+
+    @property
+    def mid(self) -> float:
+        return (self.low + self.high) / 2
+
+
+@dataclass
+class Verdict:
+    tier: str
+    listing: Listing
+    entry: Optional[GuideEntry]
+    matched_model: str = ""
+    total_cost: Optional[float] = None
+    ratio: Optional[float] = None
+    est_profit: Optional[float] = None
+    cautions: list = field(default_factory=list)
+    reason: str = ""
+
+    @property
+    def rank(self) -> int:
+        return TIER_ORDER.index(self.tier)
+
+
+def _word(s: str) -> str:
+    return r"(?<![A-Za-z0-9])" + re.escape(s) + r"(?![A-Za-z0-9])"
+
+
+def model_regex(model: str) -> re.Pattern:
+    """'SX-1250' -> matches SX-1250, SX1250, SX 1250, sx.1250 (and SX-1250B) but not SX-12500,
+    $1250, or "7 channel" for model "7C"."""
+    prefix_only = model.endswith("-")
+    tokens = re.findall(r"[A-Za-z]+|\d+|[^A-Za-z\d]+", model.rstrip("-"))
+    body, prev = "", None
+    for t in tokens:
+        if not t[0].isalnum():
+            body += r"[\s\-\.]?"
+            prev = "sep"
+            continue
+        kind = "a" if t[0].isalpha() else "d"
+        # A separator may appear between letter/digit runs ("SX 1250", "CS-63 DX"). The tail
+        # check below stops "7C" from matching "7 channel".
+        if prev in ("a", "d") and prev != kind:
+            body += r"[\s\-\.]?"
+        body += re.escape(t)
+        prev = kind
+    if prefix_only:
+        body += r"[\s\-]?\d{2,}"
+        tail = r"(?![0-9])"
+    else:
+        tail = r"(?![0-9])" if prev == "d" else r"(?![A-Za-z0-9])"
+    # Don't let a bare number match a price like "$2500" or "2,500".
+    return re.compile(r"(?<![A-Za-z0-9\$,])" + body + tail, re.I)
+
+
+def load_guide(raw: list) -> list[GuideEntry]:
+    entries = []
+    for r in raw:
+        e = GuideEntry(**r)
+        names = [e.brand] + list(e.aliases or [])
+        e._brand_re = re.compile("|".join(_word(n) for n in names), re.I)
+        plain, overrides = [], {}
+        for m in e.models:
+            mm = re.match(r"^(.*?)\s*=\s*(\d+)\s*-\s*(\d+)$", str(m))
+            if mm:
+                overrides[mm.group(1)] = (float(mm.group(2)), float(mm.group(3)))
+                plain.append(mm.group(1))
+            else:
+                plain.append(str(m))
+        if overrides:
+            # Split into one entry per priced model so each gets its own range.
+            for m in plain:
+                lo, hi = overrides.get(m, (e.low, e.high))
+                sub = GuideEntry(**{**r, "models": [m], "low": lo, "high": hi})
+                sub._brand_re = re.compile("|".join(_word(n) for n in names), re.I)
+                sub._model_res = [(m, model_regex(m))]
+                entries.append(sub)
+            continue
+        e._model_res = [(m, model_regex(m)) for m in plain]
+        entries.append(e)
+    # Longer (more specific) model names first, so "NS-1000M" beats "NS-1000".
+    return entries
+
+
+def match(listing: Listing, guide: list[GuideEntry]) -> tuple[Optional[GuideEntry], str]:
+    best, best_model = None, ""
+    title_text = listing.title
+    full_text = listing.text
+    for e in guide:
+        if not e._brand_re.search(full_text):
+            continue
+        for m, rx in e._model_res:
+            # Model must be in the title (descriptions mention other gear too often).
+            hit = rx.search(title_text)
+            if hit and len(m) > len(best_model):
+                best, best_model = e, m
+    return best, best_model
+
+
+def _any(words, text):
+    return [str(w) for w in words if re.search(r"(?<![a-z0-9])" + re.escape(str(w).lower().strip()) + r"(?![a-z0-9])",
+                                          text.lower())]
+
+
+def evaluate(listing: Listing, guide: list[GuideEntry], cfg: dict) -> Optional[Verdict]:
+    a = cfg["alerts"]
+    text = listing.text
+    if _any(cfg.get("exclude_words", []), listing.title):
+        return None
+    cautions = _any(cfg.get("caution_words", []), text)
+
+    entry, model = match(listing, guide)
+    is_part = bool(_any(cfg.get("part_words", []), listing.title))
+    if is_part:
+        entry, model = None, ""
+    price = listing.price
+    if price is None or price <= 0:
+        # Free or no price: interesting only if it names known gear.
+        if entry and price == 0:
+            return Verdict("STEAL", listing, entry, model, 0, 0, entry.mid, cautions, "Free!")
+        return None
+
+    if entry is None:
+        if is_part or _any(cfg.get("modern_words", []), listing.title):
+            return None
+        brands = cfg.get("priority_brands", [])
+        hit = [b for b in brands if re.search(_word(b), listing.title, re.I)]
+        vintage = _any(cfg.get("vintage_words", []), text)
+        if hit and vintage and price <= a["cheap_priority_max"] and not listing.shipped:
+            return Verdict("CHECK", listing, None, "", price, None, None, cautions,
+                           f"Cheap {hit[0]}, model not in price guide")
+        return None
+
+    ship = listing.shipping
+    if listing.shipped and ship is None:
+        ship = a["ship_estimate"]["bulky" if entry.bulky else "normal"]
+    ship = ship or 0
+    if listing.shipped and ship > a["max_ship_cost"]:
+        return None
+    total = price + ship
+    ratio = total / entry.mid
+    # Resale value: if you flip locally there are no fees. Use the guide low as a safe sell price.
+    sell = entry.low if not listing.shipped else entry.low * (1 - a["resale_fee_pct"] / 100)
+    profit = sell - total
+
+    tier, reason = None, ""
+    if ratio <= a["steal_ratio"] and profit >= a["min_profit"]:
+        tier, reason = "STEAL", f"{ratio:.0%} of typical price"
+    elif entry.rare and ratio <= a["rare_max_ratio"]:
+        tier, reason = "RARE", f"Rarely seen, priced at {ratio:.0%} of typical"
+    elif ratio <= a["deal_ratio"] and profit >= a["min_profit"]:
+        tier, reason = "DEAL", f"{ratio:.0%} of typical price"
+    elif entry.keeper >= a["keeper_min_score"] and ratio <= a["keeper_max_ratio"]:
+        tier, reason = "KEEPER", f"Keeper-grade gear at {ratio:.0%} of typical"
+    if tier is None:
+        return None
+    # Shipped items only earn instant attention if they're exceptional.
+    if listing.shipped and tier == "DEAL" and entry.keeper < 7:
+        return None
+    return Verdict(tier, listing, entry, model, total, ratio, profit, cautions, reason)

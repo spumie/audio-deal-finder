@@ -1,0 +1,41 @@
+name: Vintage audio deal scan
+
+on:
+  schedule:
+    - cron: "*/20 * * * *"   # every 20 minutes (GitHub may run it a few minutes late)
+  workflow_dispatch: {}      # "Run workflow" button for a manual scan
+
+concurrency: { group: scan, cancel-in-progress: false }
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt
+      # Remembers which listings were already alerted, so you only hear about new ones.
+      - uses: actions/cache/restore@v4
+        with:
+          path: state
+          key: seen-${{ github.run_id }}
+          restore-keys: seen-
+      - name: Scan
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          ALERT_EMAIL_TO: ${{ secrets.ALERT_EMAIL_TO }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
+          EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
+        run: python -m dealfinder
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: state
+          key: seen-${{ github.run_id }}
+      - uses: actions/upload-artifact@v4
+        with: { name: latest-finds, path: reports/, retention-days: 3 }

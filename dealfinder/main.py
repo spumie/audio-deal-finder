@@ -1,0 +1,187 @@
+"""Run one scan (or loop): fetch listings, score them, alert on new finds."""
+from __future__ import annotations
+
+import argparse
+import html
+import json
+import re
+import sys
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+import yaml
+
+from . import sources
+from .notify import dispatch, line, stars
+from .scoring import TIER_EMOJI, Listing, Verdict, evaluate, load_guide
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def log(*a):
+    print(datetime.now().strftime("%H:%M:%S"), *a, file=sys.stderr, flush=True)
+
+
+def load_state(path: Path) -> dict:
+    if path.exists():
+        try:
+            return json.loads(path.read_text())
+        except json.JSONDecodeError:
+            pass
+    return {"seen": {}}
+
+
+def estate_verdict(l: Listing, cfg: dict) -> Verdict | None:
+    strong = set(b.lower() for b in cfg.get("estate_strong_brands", []))
+    hits = getattr(l, "brand_hits", [])
+    audio = getattr(l, "audio_hits", [])
+    # High-end brand names in an estate sale are a strong signal; other brands/words are weaker.
+    if hits:
+        tier = "RARE" if any(b.lower() in strong for b in hits) else "CHECK"
+        snippet = _snippet(l.description, hits[0])
+        return Verdict(tier, l, None, reason=f"Estate sale mentions {', '.join(hits)}: “{snippet}”")
+    if any(w in audio for w in ["stereo", "receiver", "turntable", "reel to reel", "reel-to-reel",
+                                "amplifier", "hi-fi", "hifi", "audiophile", "tube amp", "console stereo"]):
+        snippet = _snippet(l.description, audio[0])
+        return Verdict("CHECK", l, None, reason=f"Estate sale mentions {', '.join(audio[:4])}: “{snippet}”")
+    return None
+
+
+def _snippet(text, word, n=90):
+    i = text.lower().find(word.lower())
+    if i < 0:
+        return text[:n * 2]
+    return ("…" if i > n else "") + text[max(0, i - n): i + n].strip() + "…"
+
+
+def collect(cfg: dict, only: set | None, state: dict) -> list[Listing]:
+    sc, terms = cfg["sources"], cfg["search_terms"]
+    brands = cfg["priority_brands"] + cfg["watch_brands"]
+    jobs = {
+        "craigslist": lambda: sources.craigslist(cfg, terms),
+        "ebay_local": lambda: sources.ebay(cfg, terms, local=True),
+        "ebay_shipped": lambda: sources.ebay(cfg, [t for t in terms if "vintage" not in t], local=False),
+        "estatesales": lambda: sources.estatesales(cfg, brands),
+    }
+    if sc.get("facebook", {}).get("enabled"):
+        from .facebook import facebook
+        jobs["facebook"] = lambda: facebook(cfg, terms[:8])
+    out = []
+    for name, fn in jobs.items():
+        if only and name not in only:
+            continue
+        if not sc.get(name, {}).get("enabled", False):
+            continue
+        every = sc[name].get("every_minutes", 0)
+        last = state.setdefault("last_run", {}).get(name, 0)
+        if not only and every and time.time() - last < every * 60 - 90:
+            continue
+        t = time.time()
+        try:
+            got = fn()
+            log(f"{name}: {len(got)} listings ({time.time() - t:.0f}s)")
+            out += got
+            state["last_run"][name] = t
+        except Exception as ex:  # noqa: BLE001
+            log(f"{name}: skipped ({ex})")
+    return out
+
+
+def write_report(verdicts: list[Verdict], path: Path):
+    """A simple HTML page of everything currently flagged, best first."""
+    rows = []
+    for v in verdicts:
+        l, e = v.listing, v.entry
+        price = "?" if l.price is None else ("FREE" if l.price == 0 else f"${l.price:,.0f}")
+        market = f"${e.low:,.0f}–{e.high:,.0f}" if e else "–"
+        keep = f"{stars(e.keeper)} {e.keeper}/10" if e else "–"
+        profit = f"${v.est_profit:,.0f}" if v.est_profit is not None else "–"
+        img = f'<img src="{html.escape(l.image)}" loading="lazy">' if l.image else ""
+        warn = f'<div class="warn">⚠️ {html.escape(", ".join(v.cautions))}</div>' if v.cautions else ""
+        rows.append(f"""<tr><td>{img}</td><td><b>{TIER_EMOJI[v.tier]} {v.tier}</b></td>
+<td><a href="{html.escape(l.url)}" target="_blank">{html.escape(l.title)}</a><div class="r">{html.escape(v.reason)}</div>{warn}</td>
+<td>{price}</td><td>{market}</td><td>{profit}</td><td>{keep}</td><td>{html.escape(l.source)}<br><small>{html.escape(l.location)}</small></td></tr>""")
+    now = datetime.now().strftime("%b %d, %Y %I:%M %p")
+    path.write_text(f"""<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Vintage audio finds</title><style>
+body{{font-family:system-ui,sans-serif;margin:16px;color:#222}} table{{border-collapse:collapse;width:100%}}
+td,th{{border-bottom:1px solid #eee;padding:6px;vertical-align:top;text-align:left;font-size:14px}}
+img{{width:110px;border-radius:6px}} .r{{color:#555;font-size:13px}} .warn{{color:#a60;font-size:13px}}
+</style></head><body><h2>Vintage audio finds near Scottsdale</h2><p>Updated {now}. {len(verdicts)} flagged listings.</p>
+<table><tr><th></th><th>Tier</th><th>Listing</th><th>Ask</th><th>Market</th><th>Flip profit</th><th>Keeper</th><th>Where</th></tr>
+{''.join(rows)}</table></body></html>""", encoding="utf-8")
+
+
+def run_once(args) -> list[Verdict]:
+    cfg = yaml.safe_load((ROOT / "config.yaml").read_text())
+    guide = load_guide(yaml.safe_load((ROOT / "price_guide.yaml").read_text()))
+    state_path = ROOT / "state" / "seen.json"
+    state_path.parent.mkdir(exist_ok=True)
+    state = load_state(state_path)
+    seen = state["seen"]
+
+    listings = collect(cfg, set(args.sources.split(",")) if args.sources else None, state)
+    current, new = [], []
+    dupes = set()
+    for l in listings:
+        # Same item cross-posted (same title and price) counts once.
+        sig = (re.sub(r"\W+", "", l.title.lower()), l.price, l.source)
+        if sig in dupes:
+            continue
+        dupes.add(sig)
+        v = estate_verdict(l, cfg) if l.source == "EstateSales.net" else evaluate(l, guide, cfg)
+        if not v:
+            continue
+        current.append(v)
+        prev = seen.get(l.key)
+        if prev is None:
+            new.append(v)
+        elif l.price is not None and prev.get("price") and l.price <= prev["price"] * 0.9:
+            v.reason = f"PRICE DROP ${prev['price']:,.0f} → ${l.price:,.0f}. " + v.reason
+            new.append(v)
+        seen[l.key] = {"price": l.price, "tier": v.tier, "title": l.title,
+                       "first": (prev or {}).get("first", datetime.now(timezone.utc).isoformat())}
+
+    key = lambda v: (v.rank, -(v.est_profit or 0))  # noqa: E731
+    current.sort(key=key)
+    new.sort(key=key)
+    # Keep the state file from growing forever.
+    if len(seen) > 20000:
+        for k in sorted(seen, key=lambda k: seen[k]["first"])[:5000]:
+            seen.pop(k)
+    state_path.write_text(json.dumps(state, indent=0))
+    out = ROOT / "reports"
+    out.mkdir(exist_ok=True)
+    write_report(current, out / "latest.html")
+    (out / "latest.json").write_text(json.dumps([{
+        "tier": v.tier, "title": v.listing.title, "url": v.listing.url, "price": v.listing.price,
+        "source": v.listing.source, "location": v.listing.location, "reason": v.reason,
+        "market_low": v.entry.low if v.entry else None, "market_high": v.entry.high if v.entry else None,
+        "keeper": v.entry.keeper if v.entry else None, "est_profit": v.est_profit, "cautions": v.cautions,
+    } for v in current], indent=1))
+
+    log(f"{len(listings)} listings scanned, {len(current)} flagged, {len(new)} new")
+    for v in (current if args.show_all else new):
+        print(line(v), end="\n\n")
+    if not args.dry_run:
+        dispatch(cfg, new, log)
+    return new
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Vintage audio deal finder")
+    ap.add_argument("--dry-run", action="store_true", help="print finds, send no alerts")
+    ap.add_argument("--show-all", action="store_true", help="print every flagged listing, not only new")
+    ap.add_argument("--sources", help="comma list, e.g. craigslist,estatesales")
+    ap.add_argument("--loop", type=int, metavar="MIN", help="repeat every MIN minutes")
+    args = ap.parse_args()
+    while True:
+        run_once(args)
+        if not args.loop:
+            break
+        time.sleep(args.loop * 60)
+
+
+if __name__ == "__main__":
+    main()

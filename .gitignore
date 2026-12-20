@@ -1,0 +1,5 @@
+state/
+reports/
+fb_session/
+__pycache__/
+.env
