@@ -80,7 +80,7 @@ _token = {"v": None, "exp": 0}
 
 
 def _ebay_token() -> str:
-    cid, sec = os.getenv("EBAY_CLIENT_ID"), os.getenv("EBAY_CLIENT_SECRET")
+    cid, sec = (os.getenv("EBAY_CLIENT_ID") or "").strip(), (os.getenv("EBAY_CLIENT_SECRET") or "").strip()
     if not (cid and sec):
         raise RuntimeError("EBAY_CLIENT_ID / EBAY_CLIENT_SECRET not set, skipping eBay")
     if _token["v"] and time.time() < _token["exp"] - 60:
@@ -89,7 +89,13 @@ def _ebay_token() -> str:
                       headers={"Authorization": "Basic " + base64.b64encode(f"{cid}:{sec}".encode()).decode(),
                                "Content-Type": "application/x-www-form-urlencoded"},
                       data={"grant_type": "client_credentials", "scope": "https://api.ebay.com/oauth/api_scope"})
-    r.raise_for_status()
+    if not r.ok:
+        # Safe hints only (never the keys themselves) to help fix setup problems.
+        def kind(v):
+            return "Production" if "PRD" in v else "Sandbox" if "SBX" in v else "unknown type"
+        hint = (f"client id looks {kind(cid)} ({len(cid)} chars); secret looks {kind(sec)} ({len(sec)} chars)"
+                + ("; ID and SECRET look SWAPPED" if sec.count("-") > cid.count("-") + 2 or cid.startswith(("PRD-", "SBX-")) else ""))
+        raise RuntimeError(f"eBay login failed {r.status_code}: {r.text[:200]} | {hint}")
     j = r.json()
     _token.update(v=j["access_token"], exp=time.time() + j["expires_in"])
     return _token["v"]
