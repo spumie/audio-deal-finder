@@ -128,4 +128,5 @@ sources:
   estatesales: {enabled: true, every_minutes: 180}
   shopgoodwill: {enabled: true, every_minutes: 60}  # nationwide auctions, alerts only in the last ~8 hours  # EstateSales.net descriptions + photo captions
   fb_email: {enabled: true}                         # FB Marketplace alert emails via Gmail (GMAIL_ADDRESS + GMAIL_APP_PASSWORD)
+  phone_inbox: {enabled: true}                      # FB alerts forwarded from your Android phone (NTFY_INBOX_TOPIC)
   facebook: {enabled: false, every_minutes: 45}     # ONLY on your own computer, see README

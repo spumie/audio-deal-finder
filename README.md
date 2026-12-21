@@ -89,6 +89,13 @@ Models that span the 70s (e.g. Klipsch Heresy, Yamaha NS-1000M) still count. For
 naming a non-70s year/decade ("1986", "80s") or 80s-style model numbers (VSX-, KR-A, RX-V...) are skipped.
 Change `era` to e.g. `[1965, 1985]` any time to widen it.
 
+## Facebook alerts forwarded from your Android phone
+1. Make up a second random topic name (not your alerts topic) and add it as secret `NTFY_INBOX_TOPIC`.
+2. Install **MacroDroid** (free) and create a macro:
+   Trigger: Notification Received, app Facebook, text contains `$`.
+   Action: HTTP Request, POST to `https://ntfy.sh/<inbox topic>`, body `[notification_title] [notification]`.
+3. Each scan reads that topic and scores the forwarded listings.
+
 ## Excluded
 All Nakamichi gear and all car audio (in-dash, head units, "mobile", Pioneer KE/KP car decks, etc.) are skipped via `exclude_words` in `config.yaml`.
 
