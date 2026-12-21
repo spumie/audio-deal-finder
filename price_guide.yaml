@@ -93,8 +93,6 @@
 - {brand: Thorens, models: ["TD-125", "TD-160", "TD-150"], type: turntable, low: 400, high: 2500, keeper: 8, rare: true, years: [1965, 1980]}
 - {brand: Garrard, models: ["401"], type: turntable, low: 1500, high: 4000, keeper: 9, rare: true, years: [1965, 1976]}
 - {brand: Yamaha, models: ["YP-D10", "YP-D8"], type: turntable, low: 300, high: 1500, keeper: 7, years: [1975, 1979]}
-- {brand: Nakamichi, models: ["Dragon=2500-4000", "1000ZXL=2500-4500", "ZX-9=900-1500", "ZX-7=1000-1700", "CR-7=1200-2000", "RX-505=1200-2000", "682ZX=1200-2000"], type: tape, low: 1200, high: 4000, keeper: 9, rare: true, years: [1980, 1990]}
-- {brand: Nakamichi, models: ["BX-300", "BX-150", "BX-125", "CR-1", "CR-2", "CR-3", "CR-4", "LX-5", "480", "582"], type: tape, low: 250, high: 900, keeper: 7, years: [1980, 1990]}
 - {brand: Pioneer, models: ["RT-909", "RT-707", "RT-1011", "RT-1050", "RT-2022", "RT-2044"], type: tape, low: 700, high: 2000, keeper: 8, rare: true, years: [1974, 1981]}
 - {brand: TEAC, models: ["A-3340", "A-3340S", "A-6100"], type: tape, low: 500, high: 1500, keeper: 7, years: [1970, 1980]}
 - {brand: Akai, models: ["GX-635D", "GX-646", "GX-650D"], type: tape, low: 600, high: 2000, keeper: 8, rare: true, years: [1976, 1981]}
@@ -109,4 +107,3 @@
 - {brand: Yamaha, models: ["NS-2000=3000-5000", "NS-1000MM", "NS-5000=8000-12000"], type: speaker, low: 400, high: 700, keeper: 9, bulky: true, rare: true, years: [1982, 2020]}
 - {brand: Sansui, models: ["AU-555A", "AU-555", "AU-505", "AU-6500", "AU-7500", "AU-7700", "AU-9500"], type: amp, low: 250, high: 800, keeper: 7, years: [1970, 1979]}
 - {brand: Sansui, models: ["SP-1700", "SP-1500", "SP-1200", "SP-30", "SP-50"], type: speaker, low: 200, high: 400, keeper: 6, bulky: true, years: [1970, 1979]}
-- {brand: Nakamichi, models: ["1000=1500-2500", "1000II=1500-2500", "700=800-1300", "700II=800-1300", "600=350-600", "550=250-450"], type: tape, low: 350, high: 2500, keeper: 8, rare: true, years: [1973, 1979]}

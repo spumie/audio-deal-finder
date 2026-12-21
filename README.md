@@ -84,10 +84,13 @@ three options, best first:
 
 ## 1970s only
 `config.yaml` has `era: [1970, 1979]`. Every model in `price_guide.yaml` has production `years`, and
-models made entirely outside the era are ignored (e.g. Nakamichi Dragon, JBL 4408A, Marantz Model 7).
+models made entirely outside the era are ignored (e.g. JBL 4408A, Marantz Model 7).
 Models that span the 70s (e.g. Klipsch Heresy, Yamaha NS-1000M) still count. For unknown models, titles
 naming a non-70s year/decade ("1986", "80s") or 80s-style model numbers (VSX-, KR-A, RX-V...) are skipped.
 Change `era` to e.g. `[1965, 1985]` any time to widen it.
+
+## Excluded
+All Nakamichi gear and all car audio (in-dash, head units, "mobile", Pioneer KE/KP car decks, etc.) are skipped via `exclude_words` in `config.yaml`.
 
 ## Tuning
 - **`price_guide.yaml` is the brain.** Its values are starting estimates (Dec 2026), not verified
