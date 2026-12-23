@@ -87,7 +87,9 @@ modern_words: ["cd player", "compact disc", dvd, "blu-ray", bluray, "center chan
                "home theatre", surround, "7 channel", "5.1", "7.1", hdmi, "av receiver", "a/v receiver",
                airplay, wifi, "wi-fi", "smart", "tv", car, "6.5\"", "4x6", "6x9", karaoke, "pa speaker",
                "dj ", powered, bluetooth, "mini system", "shelf system", boombox, portable, wireless,
-               waterproof, "smart speaker", google, nest, alexa, echo, soundlink, "extra bass", sonos]
+               waterproof, "smart speaker", google, nest, alexa, echo, soundlink, "extra bass", sonos,
+               ceiling, "in-wall", "in wall", "in-ceiling", professional, "pro audio", "audio/visual",
+               "audio video", "a/v", stealth, "% off", brackets, "re:\\d+%\\s*off"]
 # For unknown models, at least one of these must appear for a "check it" alert.
 vintage_words: [vintage, 70s, "70's", 1970, 1971, 1972, 1973, 1974, 1975, 1976, 1977, 1978, 1979,
                 "silver face", silverface, "silver-face", "wood case", "wood cabinet", walnut, "made in japan",
@@ -96,7 +98,10 @@ vintage_words: [vintage, 70s, "70's", 1970, 1971, 1972, 1973, 1974, 1975, 1976, 
 # Model-number styles from the 80s and later (regexes). Unknown models matching these are skipped.
 later_model_patterns: ["re:\\bVSX[\\s-]?\\d", "re:\\bKR[\\s-]?[AV][\\s-]?\\d", "re:\\bRX[\\s-]?V\\d", "re:\\bSR[\\s-]?\\d{3,4}\\b",
                        "re:\\bSX[\\s-]?\\d{3}[A-Z]{1,2}\\b", "re:\\bAVR\\b", "re:\\bdigital\\b", "re:\\bquartz\\b",
-                       "re:\\bremote\\b", "re:\\bCD\\b"]
+                       "re:\\bremote\\b", "re:\\bCD\\b", "re:\\bRP?[\\s-]?\\d{1,3}\\s?[MFC]\\b",
+                       "re:\\bTS[\\s-]?[A-Z]{0,2}\\d{3,4}", "re:\\bRX[\\s-]?\\d{3}\\b", "re:\\bicon\\b",
+                       "re:\\bsynergy\\b", "re:\\bcontrol\\s?\\d", "re:\\bSF\\d", "re:\\bHTB\\b",
+                       "re:\\bAG[\\s-]?V\\d", "re:\\b9\\d\\dB\\b"]
 
 # Titles with these are valued as non-working units (broken_value_pct of the guide price).
 broken_words: ["for parts", "parts only", "not working", "non working", "non-working", "no sound", "broken",
@@ -105,6 +110,16 @@ broken_words: ["for parts", "parts only", "not working", "non working", "non-wor
 # Words that lower confidence (still alerted, but marked)
 caution_words: [parts, "not working", "needs work", "needs repair", "needs service", "needs cleaning", "needs tlc", "needs some", "for repair", "as is", "as-is", "untested", "no sound", "broken",
                 "one speaker", "single speaker", "no grills", "blown"]
+
+# One push per day listing cheap Craigslist receivers/amps/speakers from any tracked brand
+# (priority_brands + watch_brands), even when the title is too vague to value.
+daily_maybes:
+  enabled: true
+  hour: 7                   # Arizona time; sent with the first scan after this hour
+  max_price: 150
+  sources: [Craigslist]
+  kinds: [receiver, receivers, amplifier, amp, amps, "integrated amp", preamp, speaker, speakers,
+          stereo, "stereo system", tuner, turntable, "record player", "reel to reel", "tape deck"]
 
 notify:
   ntfy_topic_env: NTFY_TOPIC          # free phone push via the ntfy app (ntfy.sh)

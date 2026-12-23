@@ -253,3 +253,26 @@ def evaluate(listing: Listing, guide: list[GuideEntry], cfg: dict) -> Optional[V
     if listing.shipped and tier == "DEAL" and entry.keeper < 7:
         return None
     return Verdict(tier, listing, entry, model, total, ratio, profit, cautions, reason)
+
+
+def is_maybe(listing: Listing, guide: list[GuideEntry], cfg: dict) -> bool:
+    """Cheap Craigslist receiver/amp/speaker from a tracked brand, even with a vague title.
+    These go in one daily digest instead of instant pings."""
+    d = cfg.get("daily_maybes", {})
+    if not d.get("enabled") or listing.source not in d.get("sources", ["Craigslist"]):
+        return False
+    if listing.price is None or listing.price > d.get("max_price", 150):
+        return False
+    t = listing.title
+    for key in ("exclude_words", "modern_words", "part_words", "later_model_patterns"):
+        if _any(cfg.get(key, []), t):
+            return False
+    if wrong_era(t, cfg):
+        return False
+    entry, _ = match(listing, guide)
+    if entry is not None and not in_era(entry, cfg):
+        return False
+    brands = cfg.get("priority_brands", []) + cfg.get("watch_brands", [])
+    if not any(re.search(_word(b), t, re.I) for b in brands):
+        return False
+    return bool(_any(d.get("kinds", []), t))

@@ -14,7 +14,7 @@ import yaml
 
 from . import sources
 from .notify import dispatch, line, stars
-from .scoring import TIER_EMOJI, Listing, Verdict, evaluate, load_guide
+from .scoring import TIER_EMOJI, Listing, Verdict, evaluate, is_maybe, load_guide
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -120,6 +120,48 @@ img{{width:110px;border-radius:6px}} .r{{color:#555;font-size:13px}} .warn{{colo
 {''.join(rows)}</table></body></html>""", encoding="utf-8")
 
 
+def send_maybes_digest(cfg: dict, state: dict, dry_run: bool):
+    """Once a day (first scan after the configured hour, Arizona time), push one summary."""
+    d = cfg.get("daily_maybes", {})
+    now_az = datetime.now(timezone.utc).astimezone(__import__("datetime").timezone(
+        __import__("datetime").timedelta(hours=-7)))
+    today = now_az.strftime("%Y-%m-%d")
+    if not d.get("enabled") or now_az.hour < d.get("hour", 7) or state.get("maybes_last") == today:
+        return
+    items = list(state.get("maybes", {}).items())
+    log(f"daily maybes: {len(items)} item(s)")
+    if dry_run:
+        return
+    state["maybes_last"] = today
+    sent = state.setdefault("maybes_sent", {})
+    for k, _ in items:
+        sent[k] = today
+    state["maybes"] = {}
+    if len(sent) > 5000:
+        for k in sorted(sent, key=sent.get)[:2000]:
+            sent.pop(k)
+    if not items:
+        return
+    import os
+    import requests
+    topic = (os.getenv(cfg["notify"]["ntfy_topic_env"]) or "").strip()
+    if not topic:
+        return
+    items.sort(key=lambda kv: kv[1]["price"] or 0)
+    lines = []
+    for _, it in items[:20]:
+        p = "FREE" if it["price"] == 0 else f"${it['price']:,.0f}"
+        lines.append(f"• {p} {it['title'][:60]} ({it['where']})\n  {it['url']}")
+    more = f"\n+{len(items) - 20} more" if len(items) > 20 else ""
+    try:
+        requests.post("https://ntfy.sh/", timeout=15, json={
+            "topic": topic, "priority": 2, "tags": ["mag"],
+            "title": f"🔎 {len(items)} Craigslist maybes (under ${d.get('max_price', 150)}, vague titles)",
+            "message": "\n".join(lines)[:3900] + more})
+    except Exception as ex:  # noqa: BLE001
+        log(f"daily maybes push failed: {ex}")
+
+
 def run_once(args) -> list[Verdict]:
     cfg = yaml.safe_load((ROOT / "config.yaml").read_text())
     guide = load_guide(yaml.safe_load((ROOT / "price_guide.yaml").read_text()))
@@ -149,6 +191,14 @@ def run_once(args) -> list[Verdict]:
             new.append(v)
         seen[l.key] = {"price": l.price, "tier": v.tier, "title": l.title,
                        "first": (prev or {}).get("first", datetime.now(timezone.utc).isoformat())}
+
+    # Daily "maybes": cheap Craigslist gear from tracked brands with vague titles.
+    flagged = {v.listing.key for v in current if v.tier != "CHECK"}
+    maybes = state.setdefault("maybes", {})
+    for l in listings:
+        if l.key not in flagged and l.key not in state.setdefault("maybes_sent", {}) and is_maybe(l, guide, cfg):
+            maybes.setdefault(l.key, {"title": l.title, "price": l.price, "url": l.url, "where": l.location})
+    send_maybes_digest(cfg, state, args.dry_run)
 
     key = lambda v: (v.rank, -(v.est_profit or 0))  # noqa: E731
     current.sort(key=key)
