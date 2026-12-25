@@ -122,11 +122,12 @@ broken_words: ["for parts", "parts only", "not working", "non working", "non-wor
 caution_words: [parts, "not working", "needs work", "needs repair", "needs service", "needs cleaning", "needs tlc", "needs some", "for repair", "as is", "as-is", "untested", "no sound", "broken",
                 "one speaker", "single speaker", "no grills", "blown"]
 
-# One push per day listing cheap Craigslist receivers/amps/speakers from any tracked brand
-# (priority_brands + watch_brands), even when the title is too vague to value.
+# Cheap Craigslist receivers/amps/speakers from any tracked brand (priority_brands + watch_brands),
+# even when the title is too vague to value. Each daytime scan pushes the NEW ones as one grouped
+# alert (nothing when there are none, no repeats). Overnight finds wait for the start hour.
 daily_maybes:
   enabled: true
-  hour: 7                   # Arizona time; sent with the first scan after this hour
+  hours: [7, 22]            # Arizona time window for sending
   max_price: 150
   sources: [Craigslist]
   kinds: [receiver, receivers, amplifier, amp, amps, "integrated amp", preamp, speaker, speakers,

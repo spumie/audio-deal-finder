@@ -121,18 +121,21 @@ img{{width:110px;border-radius:6px}} .r{{color:#555;font-size:13px}} .warn{{colo
 
 
 def send_maybes_digest(cfg: dict, state: dict, dry_run: bool):
-    """Once a day (first scan after the configured hour, Arizona time), push one summary."""
+    """During the day (Arizona time), each scan pushes any NEW maybes as one grouped alert.
+    Overnight finds wait for the first scan after the start hour. Nothing is sent when empty."""
+    import datetime as dt
     d = cfg.get("daily_maybes", {})
-    now_az = datetime.now(timezone.utc).astimezone(__import__("datetime").timezone(
-        __import__("datetime").timedelta(hours=-7)))
-    today = now_az.strftime("%Y-%m-%d")
-    if not d.get("enabled") or now_az.hour < d.get("hour", 7) or state.get("maybes_last") == today:
+    now_az = dt.datetime.now(dt.timezone(dt.timedelta(hours=-7)))
+    start, end = d.get("hours", [7, 22])
+    if not d.get("enabled") or not (start <= now_az.hour < end):
         return
     items = list(state.get("maybes", {}).items())
-    log(f"daily maybes: {len(items)} item(s)")
+    if not items:
+        return
+    log(f"maybes: {len(items)} new item(s)")
     if dry_run:
         return
-    state["maybes_last"] = today
+    today = now_az.strftime("%Y-%m-%d")
     sent = state.setdefault("maybes_sent", {})
     for k, _ in items:
         sent[k] = today
@@ -140,8 +143,6 @@ def send_maybes_digest(cfg: dict, state: dict, dry_run: bool):
     if len(sent) > 5000:
         for k in sorted(sent, key=sent.get)[:2000]:
             sent.pop(k)
-    if not items:
-        return
     import os
     import requests
     topic = (os.getenv(cfg["notify"]["ntfy_topic_env"]) or "").strip()
@@ -156,10 +157,10 @@ def send_maybes_digest(cfg: dict, state: dict, dry_run: bool):
     try:
         requests.post("https://ntfy.sh/", timeout=15, json={
             "topic": topic, "priority": 2, "tags": ["mag"],
-            "title": f"🔎 {len(items)} Craigslist maybes (under ${d.get('max_price', 150)}, vague titles)",
+            "title": f"🔎 {len(items)} new Craigslist maybe{'s' if len(items) > 1 else ''} (under ${d.get('max_price', 150)})",
             "message": "\n".join(lines)[:3900] + more})
     except Exception as ex:  # noqa: BLE001
-        log(f"daily maybes push failed: {ex}")
+        log(f"maybes push failed: {ex}")
 
 
 def run_once(args) -> list[Verdict]:
