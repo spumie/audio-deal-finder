@@ -15,6 +15,7 @@ era: [1970, 1979]
 # Listings that say black face are skipped (unless marked European); unstated color is
 # kept but flagged "check photos".
 receiver_face:
+  photo_check: true        # guess faceplate color from the main photo (free, only adds a warning)
   enabled: true
   silver_words: [silver, silverface, "silver face", "silver-face", "silver faceplate", "brushed aluminum",
                  "brushed aluminium"]

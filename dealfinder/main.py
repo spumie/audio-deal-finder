@@ -14,6 +14,7 @@ import yaml
 
 from . import sources
 from .notify import dispatch, line, stars
+from . import photocolor
 from .scoring import TIER_EMOJI, Listing, Verdict, evaluate, is_maybe, load_guide
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -152,7 +153,8 @@ def send_maybes_digest(cfg: dict, state: dict, dry_run: bool):
     lines = []
     for _, it in items[:20]:
         p = "FREE" if it["price"] == 0 else f"${it['price']:,.0f}"
-        lines.append(f"• {p} {it['title'][:60]} ({it['where']})\n  {it['url']}")
+        flag = " 📷 photo looks black-face" if it.get("photo_black") else ""
+        lines.append(f"• {p} {it['title'][:60]} ({it['where']}){flag}\n  {it['url']}")
     more = f"\n+{len(items) - 20} more" if len(items) > 20 else ""
     try:
         requests.post("https://ntfy.sh/", timeout=15, json={
@@ -198,8 +200,20 @@ def run_once(args) -> list[Verdict]:
     maybes = state.setdefault("maybes", {})
     for l in listings:
         if l.key not in flagged and l.key not in state.setdefault("maybes_sent", {}) and is_maybe(l, guide, cfg):
-            maybes.setdefault(l.key, {"title": l.title, "price": l.price, "url": l.url, "where": l.location})
+            if l.key not in maybes:
+                black = photocolor.needs_check(l.title, photocolor.is_receiver(l.title), cfg) and \
+                    photocolor.photo_says_black(l.image, log)
+                maybes[l.key] = {"title": l.title, "price": l.price, "url": l.url, "where": l.location,
+                                 "photo_black": black}
     send_maybes_digest(cfg, state, args.dry_run)
+
+    # Free photo color check on NEW receiver alerts whose title doesn't say silver/black.
+    # Only adds a warning, never hides anything.
+    for v in new:
+        if photocolor.needs_check(v.listing.title, photocolor.is_receiver(v.listing.title, v.entry), cfg) \
+                and photocolor.photo_says_black(v.listing.image, log):
+            v.cautions = [c for c in v.cautions if not c.startswith("faceplate color")] + \
+                ["📷 photo looks BLACK-face, check it's a 70s silver/Euro model"]
 
     key = lambda v: (v.rank, -(v.est_profit or 0))  # noqa: E731
     current.sort(key=key)
