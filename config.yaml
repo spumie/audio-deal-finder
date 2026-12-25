@@ -170,9 +170,15 @@ sources:
     every_minutes: 40       # scans start about every 50 minutes, so this means every scan
     hours: [6, 23]          # Arizona time
     radius_miles: 60
+    # Facebook ignores the radius when it runs short of matches, so far-away results are dropped here.
     states: [AZ]
-    terms: [pioneer receiver, marantz, sansui, kenwood receiver, yamaha receiver, jbl speakers,
-            klipsch, vintage stereo, vintage speakers, stereo receiver]
+    exclude_cities: [Tucson, Green Valley, Oro Valley, Marana, Sahuarita, Sierra Vista, Yuma, Bullhead City,
+                     Kingman, Lake Havasu City, Fort Mohave, Flagstaff, Show Low, Page, Nogales, Douglas]
+    # Best match over the last 7 days: finds the actual brand. Newest first pads brand searches with TVs etc.
+    terms: [marantz, pioneer receiver, sansui, kenwood receiver, yamaha receiver, jbl speakers, klipsch,
+            vintage speakers]
+    # Newest first over the last 24 hours: catches vaguely titled gear soon after it is posted.
+    newest_terms: [vintage stereo, stereo receiver]
   fb_email: {enabled: true}                         # FB Marketplace alert emails via Gmail (GMAIL_ADDRESS + GMAIL_APP_PASSWORD)
   phone_inbox: {enabled: true}                      # FB alerts forwarded from your Android phone (NTFY_INBOX_TOPIC)
   facebook: {enabled: false, every_minutes: 45}     # ONLY on your own computer, see README

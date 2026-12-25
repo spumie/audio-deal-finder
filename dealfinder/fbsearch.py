@@ -1,8 +1,8 @@
 """Facebook Marketplace searches through ScrapeCreators, a paid search API.
 
 The service searches the public (logged-out) Marketplace pages, so no Facebook account is used.
-Each search costs 1 credit and returns about 24 listings. Logged-out results can run an hour or
-more behind what a logged-in person sees.
+Each search costs 1 credit and returns up to about 24 listings. Listings include the time they were
+posted; in the Dec 2026 trial the newest results were about 15 minutes old.
 
 Secret: SCRAPECREATORS_API_KEY.
 """
@@ -29,8 +29,8 @@ def _price(p: dict | None):
         return None
 
 
-def parse(data: dict, states: list[str]) -> list[Listing]:
-    out = []
+def parse(data: dict, states: list[str], exclude_cities: list[str] = ()) -> list[Listing]:
+    out, far = [], {c.lower() for c in exclude_cities}
     for it in data.get("listings") or []:
         loc = it.get("location") or {}
         if not it.get("id") or not it.get("title") or it.get("is_sold") or it.get("is_pending"):
@@ -38,10 +38,13 @@ def parse(data: dict, states: list[str]) -> list[Listing]:
         # Facebook treats the radius as a hint, so drop listings from other states.
         if states and loc.get("state") and loc["state"] not in states:
             continue
+        if (loc.get("city") or "").lower() in far:
+            continue
         out.append(Listing("FB Marketplace", str(it["id"]), it["title"],
                            f"https://www.facebook.com/marketplace/item/{it['id']}/", _price(it.get("price")),
                            loc.get("display_name") or loc.get("city") or "",
-                           image=(it.get("primary_photo") or {}).get("url") or ""))
+                           image=(it.get("primary_photo") or {}).get("url") or "",
+                           posted=it.get("creation_time") or ""))
     return out
 
 
@@ -65,15 +68,17 @@ def fb_search(cfg: dict, state: dict, log, dry_run: bool = False) -> list[Listin
     if not key:
         raise RuntimeError("SCRAPECREATORS_API_KEY not set, skipping Facebook search")
     sc, home = cfg["sources"]["fb_search"], cfg["home"]
+    searches = [(q, "suggested", "last_7_days") for q in sc["terms"]] + \
+               [(q, "creation_time_descend", "last_24_hours") for q in sc.get("newest_terms", [])]
     found: dict[str, Listing] = {}
     errors, left = [], None
     try:
-        for q in sc["terms"]:
+        for q, sort, listed in searches:
             try:
                 r = requests.get(API, headers={"x-api-key": key}, timeout=40, params={
                     "query": q, "lat": home["lat"], "lng": home["lon"],
-                    "radius_km": round(sc["radius_miles"] * 1.609), "sort_by": "creation_time_descend",
-                    "date_listed": "last_24_hours", "delivery_method": "local_pickup",
+                    "radius_km": round(sc["radius_miles"] * 1.609), "sort_by": sort,
+                    "date_listed": listed, "delivery_method": "local_pickup",
                     "availability": "available"})
                 if r.status_code == 402:
                     raise OutOfCredits("ScrapeCreators is out of credits")
@@ -83,7 +88,7 @@ def fb_search(cfg: dict, state: dict, log, dry_run: bool = False) -> list[Listin
                 errors.append(f"{q}: {ex}")
                 continue
             left = data.get("credits_remaining", left)
-            for l in parse(data, sc.get("states", [])):
+            for l in parse(data, sc.get("states", []), sc.get("exclude_cities", [])):
                 found.setdefault(l.id, l)
     except OutOfCredits:
         # Send one push, so Facebook never goes quiet without a reason.
@@ -93,11 +98,11 @@ def fb_search(cfg: dict, state: dict, log, dry_run: bool = False) -> list[Listin
         if not found:
             raise
     else:
-        if len(errors) < len(sc["terms"]):
+        if len(errors) < len(searches):
             state.pop("fb_credits_warned", None)
     if errors:
         log(f"fb_search: {len(errors)} of {len(sc['terms'])} searches failed, first: {errors[0]}")
-        if len(errors) == len(sc["terms"]):
+        if len(errors) == len(searches):
             raise RuntimeError("every Facebook search failed")
     if left is not None:
         log(f"fb_search: {left} credits left")
