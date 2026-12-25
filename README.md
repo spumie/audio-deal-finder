@@ -25,7 +25,7 @@ Every alert gives you two numbers:
 | eBay nationwide (shipped) | ✅ Built, needs your free key | Same API. Shipping is added to the cost, so only strong finds get through. |
 | ShopGoodwill.com (nationwide auctions) | ✅ Works, tested live | Hourly. Auctions alert only in their last ~8 hours (current bid shown; final will be higher). Buy Now items anytime. Pickup-only lots skipped. Shipping estimated. |
 | EstateSales.net | ✅ Works, tested live | Reads each sale's description **and photo captions** for brand names. Checked every 3 hours. |
-| Facebook Marketplace | ⚠️ Your computer only | Requires a login. See "Facebook" below. |
+| Facebook Marketplace | ✅ Built, needs a ScrapeCreators key (paid after a free trial) | Logged-out search API, no Facebook account used. See "Facebook" below. |
 | OfferUp | ❌ Blocked | Bot protection blocks automated access. Use OfferUp's saved-search alerts in its app. |
 | Estate sale photos with no captions | ❌ Not possible | Not possible without reading images. Skim the RARE/CHECK estate alerts. |
 
@@ -65,11 +65,18 @@ python -m dealfinder --loop 20              # keep scanning every 20 min
 Open `reports/latest.html` for a page of everything currently flagged.
 
 ## Facebook Marketplace
-Facebook requires a login and actively blocks scrapers, so FB can't run in the cloud. You have
-three options, best first:
+**Main route: the ScrapeCreators search API.** Each daytime scan runs the `fb_search` searches in
+`config.yaml` and scores the results like Craigslist. No Facebook account is involved.
+1. Sign up at [scrapecreators.com](https://scrapecreators.com) (100 free credits) and copy your API key.
+2. Add it as the repo secret `SCRAPECREATORS_API_KEY`.
+
+One search costs 1 credit. Ten terms on about 20 scans a day is about 6,000 credits a month. If credits
+run out you get one push saying Facebook is paused. In the trial the newest listings were about 15 minutes old.
+
+Other options:
 1. **Facebook's own alerts**: in Marketplace, search for e.g. "Sansui" with a 40 mi radius and tap
-   **Notify me / Save search** for each brand. FB then pushes new matches to you. It's free and
-   reliable, and there's no risk to your account. Paste anything interesting into the project
+   **Notify me / Save search** for each brand. FB may then push new matches to you. It's free but
+   unreliable, and there's no risk to your account. Paste anything interesting into the project
    thread for scoring.
 2. **This tool's Facebook scanner, on your computer**, using your logged-in session (adapted from
    your old Audio Hunter tool):

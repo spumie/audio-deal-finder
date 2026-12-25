@@ -56,7 +56,7 @@ def _snippet(text, word, n=90):
     return ("…" if i > n else "") + text[max(0, i - n): i + n].strip() + "…"
 
 
-def collect(cfg: dict, only: set | None, state: dict) -> list[Listing]:
+def collect(cfg: dict, only: set | None, state: dict, dry_run: bool = False) -> list[Listing]:
     sc, terms = cfg["sources"], cfg["search_terms"]
     brands = cfg["priority_brands"] + cfg["watch_brands"]
     jobs = {
@@ -72,6 +72,10 @@ def collect(cfg: dict, only: set | None, state: dict) -> list[Listing]:
     if sc.get("phone_inbox", {}).get("enabled"):
         from .phoneinbox import phone_inbox
         jobs["phone_inbox"] = lambda: phone_inbox(cfg, state)
+    if sc.get("fb_search", {}).get("enabled"):
+        from .fbsearch import fb_search, in_hours
+        if only or in_hours(sc["fb_search"]["hours"]):
+            jobs["fb_search"] = lambda: fb_search(cfg, state, log, dry_run)
     if sc.get("facebook", {}).get("enabled"):
         from .facebook import facebook
         jobs["facebook"] = lambda: facebook(cfg, terms[:8])
@@ -173,7 +177,8 @@ def run_once(args) -> list[Verdict]:
     state = load_state(state_path)
     seen = state["seen"]
 
-    listings = collect(cfg, set(args.sources.split(",")) if args.sources else None, state)
+    listings = collect(cfg, set(args.sources.split(",")) if args.sources else None, state,
+                       args.dry_run)
     watch = state.setdefault("watch", {})
     now_iso = datetime.now(timezone.utc).isoformat()
     pd = cfg.get("price_drops", {})
