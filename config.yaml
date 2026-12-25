@@ -11,6 +11,17 @@ home:
 # for models outside this range are ignored. Use [1960, 1989] to widen it later.
 era: [1970, 1979]
 
+# Receivers must be silver face, except European versions of popular US silver-face models.
+# Listings that say black face are skipped (unless marked European); unstated color is
+# kept but flagged "check photos".
+receiver_face:
+  enabled: true
+  silver_words: [silver, silverface, "silver face", "silver-face", "silver faceplate", "brushed aluminum",
+                 "brushed aluminium"]
+  black_words: [black, blackface, "black face", "black-face", "black faceplate"]
+  euro_words: [euro, european, europe, export, "uk version", "german", "220v", "230v", "240v",
+               "220 volt", "240 volt", "multi voltage", "multi-voltage"]
+
 # Brands you care about most. Unknown models from these brands still get flagged when cheap.
 priority_brands: [Pioneer, Yamaha, Sansui, Kenwood, Marantz]
 

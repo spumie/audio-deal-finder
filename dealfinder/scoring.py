@@ -196,6 +196,12 @@ def evaluate(listing: Listing, guide: list[GuideEntry], cfg: dict) -> Optional[V
         entry, model = None, ""
     if entry is not None and not in_era(entry, cfg):
         return None
+    is_rcv = (entry is not None and entry.type == "receiver") or bool(re.search(r"\breceivers?\b", listing.title, re.I))
+    keep, face_note = face_check(listing, is_rcv, cfg, known_model=entry is not None)
+    if not keep:
+        return None
+    if face_note:
+        cautions = cautions + [face_note]
     price = listing.price
     if price is None or price <= 0:
         # Free or no price: interesting only if it names known gear.
@@ -255,6 +261,23 @@ def evaluate(listing: Listing, guide: list[GuideEntry], cfg: dict) -> Optional[V
     return Verdict(tier, listing, entry, model, total, ratio, profit, cautions, reason)
 
 
+def face_check(listing: Listing, is_receiver: bool, cfg: dict, known_model: bool = False):
+    """Receivers must be silver face, except European versions of US silver-face models.
+    Returns (keep, caution) where caution is a note for the alert or None."""
+    f = cfg.get("receiver_face", {})
+    if not f.get("enabled") or not is_receiver:
+        return True, None
+    t = listing.title
+    if _any(f.get("silver_words", []), t):
+        return True, None
+    if _any(f.get("black_words", []), t):
+        if _any(f.get("euro_words", []), t):
+            return True, "European black-face version"
+        return False, None
+    # 70s receivers in the price guide were sold silver in the US; only flag unknown models.
+    return True, (None if known_model else "faceplate color not stated, check photos")
+
+
 def is_maybe(listing: Listing, guide: list[GuideEntry], cfg: dict) -> bool:
     """Cheap Craigslist receiver/amp/speaker from a tracked brand, even with a vague title.
     These go in one daily digest instead of instant pings."""
@@ -275,4 +298,11 @@ def is_maybe(listing: Listing, guide: list[GuideEntry], cfg: dict) -> bool:
     brands = cfg.get("priority_brands", []) + cfg.get("watch_brands", [])
     if not any(re.search(_word(b), t, re.I) for b in brands):
         return False
-    return bool(_any(d.get("kinds", []), t))
+    if not _any(d.get("kinds", []), t):
+        return False
+    # 1970s only: an in-era guide model, or a 70s hint in the title.
+    if entry is None and not _any(cfg.get("vintage_words", []), listing.text):
+        return False
+    keep, _ = face_check(listing, bool(re.search(r"\breceivers?\b", t, re.I)) or
+                         (entry is not None and entry.type == "receiver"), cfg)
+    return keep
