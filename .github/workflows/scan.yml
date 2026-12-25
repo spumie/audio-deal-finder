@@ -49,7 +49,7 @@ jobs:
           GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           SCAN_SOURCES: ${{ inputs.sources }}
-        run: python -m dealfinder ${SCAN_SOURCES:+--sources "$SCAN_SOURCES"} ${{ inputs.test_alert && '--test-alert' || '' }} ${{ inputs.preview && '--dry-run --show-all' || '' }}
+        run: python tools/fb_probe.py items
       - uses: actions/cache/save@v4
         if: always()
         with:
