@@ -340,6 +340,10 @@
 - {brand: Pioneer, models: [Spec-1], type: preamp, low: 500, high: 1600, keeper: 8, years: [1975, 1979]}
 - {brand: Pioneer, models: [C-21], type: preamp, low: 500, high: 1600, keeper: 8, years: [1975, 1979]}
 - {brand: Yamaha, models: [C-2], type: preamp, low: 700, high: 1200, keeper: 9, bulky: true, years: [1974, 1979]}
+- {brand: Dual, models: ['1229'], type: turntable, low: 250, high: 500, keeper: 7, years: [1972, 1975]}
+- {brand: Dual, models: ['1219'], type: turntable, low: 200, high: 425, keeper: 7, years: [1969, 1972]}
+- {brand: Dual, models: [Dual 701], type: turntable, low: 350, high: 600, keeper: 7, years: [1973, 1976]}
+- {brand: Dual, models: [Dual CS 701], type: turntable, low: 350, high: 600, keeper: 7, years: [1973, 1976]}
 - {brand: Garrard, models: ['401'], type: turntable, low: 1500, high: 4000, keeper: 9, rare: true, years: [1965, 1976]}
 - {brand: Pioneer, models: [PL-530], type: turntable, low: 350, high: 600, keeper: 7, years: [1975, 1979]}
 - {brand: Pioneer, models: [PL-530X], type: turntable, low: 350, high: 600, keeper: 7, years: [1975, 1979]}
@@ -355,11 +359,7 @@
 - {brand: Technics, models: [SL-1000], type: turntable, low: 450, high: 1200, keeper: 8, years: [1970, 1985]}
 - {brand: Thorens, models: [TD-125], type: turntable, low: 550, high: 1000, keeper: 8, rare: true, years: [1965, 1980]}
 - {brand: Thorens, models: [TD-160], type: turntable, low: 600, high: 950, keeper: 8, rare: true, years: [1965, 1980]}
-- {brand: Thorens, models: [TD-150], type: turntable, low: 150, high: 300, keeper: 8, rare: true, years: [1965, 1980]}
 - {brand: Thorens, models: [TD-126], type: turntable, low: 500, high: 950, keeper: 8, years: [1975, 1984]}
-- {brand: Thorens, models: [TD-145], type: turntable, low: 300, high: 500, keeper: 7, years: [1975, 1982]}
-- {brand: Thorens, models: [TD-165], type: turntable, low: 300, high: 475, keeper: 7, years: [1972, 1979]}
-- {brand: Thorens, models: [TD-166], type: turntable, low: 275, high: 500, keeper: 7, years: [1975, 1984]}
 - {brand: Yamaha, models: [YP-D10], type: turntable, low: 300, high: 1500, keeper: 7, years: [1975, 1979]}
 - {brand: Yamaha, models: [YP-D8], type: turntable, low: 300, high: 1500, keeper: 7, years: [1975, 1979]}
 - {brand: Akai, models: [GX-635D], type: tape, low: 600, high: 2000, keeper: 8, rare: true, years: [1976, 1981]}

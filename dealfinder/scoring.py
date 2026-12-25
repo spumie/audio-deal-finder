@@ -227,7 +227,10 @@ def evaluate(listing: Listing, guide: list[GuideEntry], cfg: dict) -> Optional[V
         from dataclasses import replace
         f = a.get("broken_value_pct", 35) / 100
         entry = replace(entry, low=entry.low * f, high=entry.high * f, keeper=0, rare=False)
-    if price < entry.low * a.get("min_price_pct_of_low", 15) / 100:
+    floor_pct = a.get("min_price_pct_of_low", 15)
+    if listing.source.startswith("eBay"):
+        floor_pct = max(floor_pct, a.get("ebay_min_price_pct_of_low", {}).get(entry.type, 0))
+    if price < entry.low * floor_pct / 100:
         if listing.source != "Craigslist":
             return None
         return Verdict("CHECK", listing, entry, model, price, price / entry.mid, None, cautions,
