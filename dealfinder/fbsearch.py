@@ -42,7 +42,7 @@ def parse(data: dict, states: list[str], exclude_cities: list[str] = ()) -> list
             continue
         out.append(Listing("FB Marketplace", str(it["id"]), it["title"],
                            f"https://www.facebook.com/marketplace/item/{it['id']}/", _price(it.get("price")),
-                           loc.get("display_name") or loc.get("city") or "",
+                           ", ".join(x for x in (loc.get("city"), loc.get("state")) if x),
                            image=(it.get("primary_photo") or {}).get("url") or "",
                            posted=it.get("creation_time") or ""))
     return out
@@ -101,7 +101,7 @@ def fb_search(cfg: dict, state: dict, log, dry_run: bool = False) -> list[Listin
         if len(errors) < len(searches):
             state.pop("fb_credits_warned", None)
     if errors:
-        log(f"fb_search: {len(errors)} of {len(sc['terms'])} searches failed, first: {errors[0]}")
+        log(f"fb_search: {len(errors)} of {len(searches)} searches failed, first: {errors[0]}")
         if len(errors) == len(searches):
             raise RuntimeError("every Facebook search failed")
     if left is not None:
