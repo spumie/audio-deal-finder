@@ -77,7 +77,7 @@ alerts:
 exclude_words: [nakamichi, mcintosh, "car stereo", "car audio", "car radio", "in-dash", "in dash", "head unit", "headunit",
                 mobile, "single din", "double din", "1 din", "2 din", "1-din", "2-din", automotive, "for car",
                 truck, marine, boat, motorcycle, "rockford", "orion", "kicker", "punch amp", supertuner,
-                "re:\\bKEH?[\\s-]?\\d{3,4}", "re:\\bKP[\\s-]?\\d{3,4}", "re:\\bKRC[\\s-]?\\d", "re:\\bTD[\\s-]?\\d{3}\\b", wanted, wtb, "looking for", "buying", "we buy", "i buy", "cash for", "repair service",
+                "re:\\bKEH?[\\s-]?\\d{3,4}", "re:\\bKP[\\s-]?\\d{3,4}", "re:\\bKRC[\\s-]?\\d", "re:^(?!.*\\bthorens\\b).*\\bTD[\\s-]?\\d{3}\\b", wanted, wtb, "looking for", "buying", "we buy", "i buy", "cash for", "repair service",
                 "repair shop", "car audio", "subwoofer box", "bluetooth speaker", "soundbar",
                 "reproduction", "replica", "grill cloth only", "manual only", "decal", "sticker", "foam kit"]
 # Title words meaning it's a part/accessory, not the whole unit (not valued with the guide).
@@ -90,7 +90,7 @@ part_words: [tweeter, tweeters, woofer, woofers, drivers, driver, crossover, cro
              faceplate, "face plate", "speaker wire", "parts only", part, replacement, fits, "direct fit",
              screw, screws, washers, feet, footers, foot, pot, potentiometer, board, pcb, capacitor, capacitors,
              "cap kit", "recap kit", transistor, transistors, fuse, relay, switch, meter, "dial glass", glass,
-             lens, horn, mount, bracket, handle, handles, "side panel", "side panels", badge, emblem, logo,
+             lens, "re:(?<!\\bk[\\s-])\\bhorn\\b", mount, bracket, handle, handles, "side panel", "side panels", badge, emblem, logo,
              nameplate, decal, sticker, shirt, "t-shirt", hat, sign, "single speaker", "one speaker", duplex,
              "tone selector", "tuning string", "dial cord", "dial string", "meter lamp"]
 # Title words meaning modern gear: skip it unless it matches the price guide.
