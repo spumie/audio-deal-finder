@@ -221,8 +221,6 @@
 - {brand: Marantz, models: ['4240'], type: receiver, low: 500, high: 800, keeper: 8, bulky: true, rare: true, years: [1970, 1979]}
 - {brand: Marantz, models: ['4230'], type: receiver, low: 500, high: 800, keeper: 8, bulky: true, rare: true, years: [1970, 1979]}
 - {brand: Marantz, models: ['4220'], type: receiver, low: 300, high: 500, keeper: 8, bulky: true, rare: true, years: [1970, 1979]}
-- {brand: McIntosh, models: [MAC1900], type: receiver, low: 1200, high: 2000, keeper: 10, rare: true, years: [1961, 1980]}
-- {brand: McIntosh, models: [MAC4100], type: receiver, low: 2000, high: 3200, keeper: 10, rare: true, years: [1961, 1980]}
 - {brand: Pioneer, models: [SX-1980], type: receiver, low: 3500, high: 6000, keeper: 10, bulky: true, rare: true, years: [1970, 1979]}
 - {brand: Pioneer, models: [SX-1250], type: receiver, low: 1800, high: 3000, keeper: 10, bulky: true, rare: true, years: [1970, 1979]}
 - {brand: Pioneer, models: [SX-1280], type: receiver, low: 1800, high: 2800, keeper: 10, bulky: true, rare: true, years: [1970, 1979]}
@@ -308,11 +306,6 @@
 - {brand: Marantz, models: [1180DC], type: amp, low: 300, high: 1200, keeper: 7, years: [1970, 1979]}
 - {brand: Marantz, models: ['1250'], type: amp, low: 300, high: 1200, keeper: 7, years: [1970, 1979]}
 - {brand: Marantz, models: [1300DC], type: amp, low: 300, high: 1200, keeper: 7, years: [1970, 1979]}
-- {brand: McIntosh, models: [MC275], type: amp, low: 4000, high: 7000, keeper: 10, rare: true, years: [1961, 1980]}
-- {brand: McIntosh, models: [MC2105], type: amp, low: 1800, high: 2800, keeper: 10, rare: true, years: [1961, 1980]}
-- {brand: McIntosh, models: [MC2205], type: amp, low: 2000, high: 3200, keeper: 10, rare: true, years: [1961, 1980]}
-- {brand: McIntosh, models: [MA6100], type: amp, low: 1500, high: 2400, keeper: 10, rare: true, years: [1961, 1980]}
-- {brand: McIntosh, models: [MA6200], type: amp, low: 1600, high: 2600, keeper: 10, rare: true, years: [1961, 1980]}
 - {brand: Pioneer, models: [Spec-2], type: amp, low: 500, high: 1600, keeper: 8, years: [1975, 1979]}
 - {brand: Pioneer, models: [Spec-4], type: amp, low: 500, high: 1600, keeper: 8, years: [1975, 1979]}
 - {brand: Pioneer, models: [SA-9500], type: amp, low: 500, high: 1600, keeper: 8, years: [1975, 1979]}
@@ -348,9 +341,6 @@
 - {brand: Yamaha, models: [CA-810], type: amp, low: 300, high: 750, keeper: 7, years: [1974, 1979]}
 - {brand: Marantz, models: [Model 7], type: preamp, low: 3000, high: 8000, keeper: 10, rare: true, years: [1953, 1968]}
 - {brand: Marantz, models: [7C], type: preamp, low: 3000, high: 8000, keeper: 10, rare: true, years: [1953, 1968]}
-- {brand: McIntosh, models: [C22], type: preamp, low: 2500, high: 5000, keeper: 10, rare: true, years: [1961, 1980]}
-- {brand: McIntosh, models: [C26], type: preamp, low: 1200, high: 2000, keeper: 10, rare: true, years: [1961, 1980]}
-- {brand: McIntosh, models: [C28], type: preamp, low: 1500, high: 2400, keeper: 10, rare: true, years: [1961, 1980]}
 - {brand: Pioneer, models: [Spec-1], type: preamp, low: 500, high: 1600, keeper: 8, years: [1975, 1979]}
 - {brand: Pioneer, models: [C-21], type: preamp, low: 500, high: 1600, keeper: 8, years: [1975, 1979]}
 - {brand: Yamaha, models: [C-2], type: preamp, low: 700, high: 1200, keeper: 9, bulky: true, years: [1974, 1979]}
@@ -390,7 +380,6 @@
 - {brand: Kenwood, models: [L-07T], type: tuner, low: 300, high: 1500, keeper: 8, rare: true, years: [1976, 1980]}
 - {brand: Kenwood, models: [KT-8300], type: tuner, low: 300, high: 1500, keeper: 8, rare: true, years: [1976, 1980]}
 - {brand: Kenwood, models: [KT-9900], type: tuner, low: 300, high: 1500, keeper: 8, rare: true, years: [1976, 1980]}
-- {brand: McIntosh, models: [MR78], type: tuner, low: 1500, high: 2500, keeper: 10, rare: true, years: [1961, 1980]}
 - {brand: Sansui, models: [TU-717], type: tuner, low: 250, high: 900, keeper: 7, years: [1975, 1979]}
 - {brand: Sansui, models: [TU-9900], type: tuner, low: 250, high: 900, keeper: 7, years: [1975, 1979]}
 - {brand: Sansui, models: [TU-X1], type: tuner, low: 250, high: 900, keeper: 7, years: [1975, 1979]}

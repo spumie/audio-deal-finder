@@ -97,7 +97,7 @@ Change `era` to e.g. `[1965, 1985]` any time to widen it.
 3. Each scan reads that topic and scores the forwarded listings.
 
 ## Excluded
-All Nakamichi gear and all car audio (in-dash, head units, "mobile", Pioneer KE/KP car decks, etc.) are skipped via `exclude_words` in `config.yaml`.
+All Nakamichi and McIntosh gear and all car audio (in-dash, head units, "mobile", Pioneer KE/KP car decks, etc.) are skipped via `exclude_words` in `config.yaml`.
 
 ## Tuning
 - **`price_guide.yaml` is the brain, and the "Vintage gear price guide" Claude Sheet is where you edit it**

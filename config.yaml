@@ -27,12 +27,12 @@ receiver_face:
 priority_brands: [Pioneer, Yamaha, Sansui, Kenwood, Marantz]
 
 # Extra brands that are always worth a look (collectable / high-end).
-watch_brands: [JBL, McIntosh, Klipsch, Altec, Coral, KLH, Luxman, Accuphase, Tannoy,
+watch_brands: [JBL, Klipsch, Altec, Coral, KLH, Luxman, Accuphase, Tannoy,
                Technics, Thorens, Garrard, "Acoustic Research", Advent, ESS, Akai, Revox, TEAC,
                Fisher, Scott, Harman Kardon, Dynaco, Infinity, Polk, Cerwin-Vega, Bang & Olufsen]
 
 # Estate sales naming one of these get the RARE tier (others get CHECK).
-estate_strong_brands: [McIntosh, Marantz, Sansui, JBL, Klipsch, Altec, Coral, Luxman, Accuphase,
+estate_strong_brands: [Marantz, Sansui, JBL, Klipsch, Altec, Coral, Luxman, Accuphase,
                        Tannoy, KLH, Thorens, Garrard, Revox, "Acoustic Research"]
 
 # Search terms sent to each source. Brand names alone catch the most; add specific models freely.
@@ -47,7 +47,6 @@ search_terms:
   - yamaha receiver
   - jbl speakers
   - klipsch
-  - mcintosh
   - coral speakers
   - klh
   - altec
@@ -75,7 +74,7 @@ alerts:
   min_price_pct_of_low: 15
 
 # Words that mean the listing isn't a real sale, or is junk.
-exclude_words: [nakamichi, "car stereo", "car audio", "car radio", "in-dash", "in dash", "head unit", "headunit",
+exclude_words: [nakamichi, mcintosh, "car stereo", "car audio", "car radio", "in-dash", "in dash", "head unit", "headunit",
                 mobile, "single din", "double din", "1 din", "2 din", "1-din", "2-din", automotive, "for car",
                 truck, marine, boat, motorcycle, "rockford", "orion", "kicker", "punch amp", supertuner,
                 "re:\\bKEH?[\\s-]?\\d{3,4}", "re:\\bKP[\\s-]?\\d{3,4}", "re:\\bKRC[\\s-]?\\d", "re:\\bTD[\\s-]?\\d{3}\\b", wanted, wtb, "looking for", "buying", "we buy", "i buy", "cash for", "repair service",
