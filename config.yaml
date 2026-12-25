@@ -108,7 +108,8 @@ vintage_words: [vintage, 70s, "70's", 1970, 1971, 1972, 1973, 1974, 1975, 1976, 
                 "reel to reel", "reel-to-reel", "quadraphonic", "quad receiver", "estate", "retro", "classic"]
 
 # Model-number styles from the 80s and later (regexes). Unknown models matching these are skipped.
-later_model_patterns: ["re:\\bVSX[\\s-]?\\d", "re:\\bKR[\\s-]?[AV][\\s-]?\\d", "re:\\bRX[\\s-]?V\\d", "re:\\bSR[\\s-]?\\d{3,4}\\b",
+later_model_patterns: ["re:\\bSX[\\s-]?6\\d\\d",  # Pioneer SX-600 series: 70s, but not wanted
+                       "re:\\bVSX[\\s-]?\\d", "re:\\bKR[\\s-]?[AV][\\s-]?\\d", "re:\\bRX[\\s-]?V\\d", "re:\\bSR[\\s-]?\\d{3,4}\\b",
                        "re:\\bSX[\\s-]?\\d{3}[A-Z]{1,2}\\b", "re:\\bAVR\\b", "re:\\bdigital\\b", "re:\\bquartz\\b",
                        "re:\\bremote\\b", "re:\\bCD\\b", "re:\\bRP?[\\s-]?\\d{1,3}\\s?[MFC]\\b",
                        "re:\\bTS[\\s-]?[A-Z]{0,2}\\d{3,4}", "re:\\bRX[\\s-]?\\d{3}\\b", "re:\\bicon\\b",
