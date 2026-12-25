@@ -134,6 +134,14 @@ daily_maybes:
   kinds: [receiver, receivers, amplifier, amp, amps, "integrated amp", preamp, speaker, speakers,
           stereo, "stereo system", tuner, turntable, "record player", "reel to reel", "tape deck"]
 
+# Price drops: the scanner remembers asking prices of tracked 70s models (even ones that aren't a
+# deal yet, for 45 days, and across Craigslist reposts with the same title). When a price falls by
+# at least this much AND it now qualifies as an alert, the push starts with "PRICE DROP $X → $Y".
+# Listings you were already alerted on re-alert on a drop of this size too.
+price_drops:
+  min_drop_pct: 5
+  min_drop_dollars: 20
+
 notify:
   ntfy_topic_env: NTFY_TOPIC          # free phone push via the ntfy app (ntfy.sh)
   discord_webhook_env: DISCORD_WEBHOOK_URL

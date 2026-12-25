@@ -15,7 +15,7 @@ import yaml
 from . import sources
 from .notify import dispatch, line, stars
 from . import photocolor
-from .scoring import TIER_EMOJI, Listing, Verdict, evaluate, is_maybe, load_guide
+from .scoring import TIER_EMOJI, Listing, Verdict, evaluate, is_maybe, load_guide, match
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -174,6 +174,10 @@ def run_once(args) -> list[Verdict]:
     seen = state["seen"]
 
     listings = collect(cfg, set(args.sources.split(",")) if args.sources else None, state)
+    watch = state.setdefault("watch", {})
+    now_iso = datetime.now(timezone.utc).isoformat()
+    pd = cfg.get("price_drops", {})
+    drop_pct, drop_min = pd.get("min_drop_pct", 5) / 100, pd.get("min_drop_dollars", 20)
     current, new = [], []
     dupes = set()
     for l in listings:
@@ -183,14 +187,31 @@ def run_once(args) -> list[Verdict]:
             continue
         dupes.add(sig)
         v = estate_verdict(l, cfg) if l.source == "EstateSales.net" else evaluate(l, guide, cfg)
+        tsig = f"{l.source}|{sig[0]}"
         if not v:
+            # Remember the asking price of tracked gear that isn't a deal YET, so that if the
+            # seller lowers it (or reposts it cheaper) the alert says PRICE DROP.
+            if l.price and l.source != "EstateSales.net" and match(l, guide)[0] is not None:
+                rec = {"price": l.price, "t": now_iso}
+                old = watch.get(l.key) or watch.get(tsig)
+                if old and old["price"] > l.price:
+                    rec["was"] = max(old["price"], old.get("was", 0))
+                elif old and old.get("was"):
+                    rec["was"] = old["was"]
+                watch[l.key] = watch[tsig] = rec
             continue
         current.append(v)
         prev = seen.get(l.key)
-        if prev is None:
+        e1, e2 = watch.pop(l.key, None), watch.pop(tsig, None)
+        earlier = e1 or e2
+        was = max([x for x in ((prev or {}).get("price"), (earlier or {}).get("price"),
+                               (earlier or {}).get("was")) if x] or [0])
+        dropped = l.price is not None and was and l.price <= was - max(drop_min, was * drop_pct)
+        if dropped and (prev is None or not prev.get("price") or
+                        l.price <= prev["price"] - max(drop_min, prev["price"] * drop_pct)):
+            v.reason = f"PRICE DROP ${was:,.0f} → ${l.price:,.0f}. " + v.reason
             new.append(v)
-        elif l.price is not None and prev.get("price") and l.price <= prev["price"] * 0.9:
-            v.reason = f"PRICE DROP ${prev['price']:,.0f} → ${l.price:,.0f}. " + v.reason
+        elif prev is None:
             new.append(v)
         seen[l.key] = {"price": l.price, "tier": v.tier, "title": l.title,
                        "first": (prev or {}).get("first", datetime.now(timezone.utc).isoformat())}
@@ -219,6 +240,8 @@ def run_once(args) -> list[Verdict]:
     current.sort(key=key)
     new.sort(key=key)
     # Keep the state file from growing forever.
+    for k in [k for k, r in watch.items() if r["t"] < datetime.fromtimestamp(time.time() - 45 * 86400, timezone.utc).isoformat()]:
+        watch.pop(k)
     if len(seen) > 20000:
         for k in sorted(seen, key=lambda k: seen[k]["first"])[:5000]:
             seen.pop(k)
