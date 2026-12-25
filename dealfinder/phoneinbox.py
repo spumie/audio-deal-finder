@@ -54,7 +54,9 @@ def phone_inbox(cfg: dict, state: dict) -> list[Listing]:
         state["inbox_since"] = m["id"]
         raw = " ".join(x for x in (m.get("title", ""), m.get("message", "")) if x)
         title, price = parse_notification(raw)
-        if not title:
+        # The phone may forward every Facebook notification. Anything without a price is not a
+        # Marketplace listing (e.g. personal messages), so drop it without logging it.
+        if not title or price is None:
             continue
         iid = ITEM_RE.search(raw)
         url = (f"https://www.facebook.com/marketplace/item/{iid.group(1)}/" if iid else

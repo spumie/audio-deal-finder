@@ -14,7 +14,8 @@ import yaml
 
 from . import sources
 from .notify import dispatch, line, stars
-from .scoring import TIER_EMOJI, Listing, Verdict, evaluate, is_maybe, load_guide
+from . import photocolor
+from .scoring import TIER_EMOJI, Listing, Verdict, evaluate, is_maybe, load_guide, match
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -121,18 +122,21 @@ img{{width:110px;border-radius:6px}} .r{{color:#555;font-size:13px}} .warn{{colo
 
 
 def send_maybes_digest(cfg: dict, state: dict, dry_run: bool):
-    """Once a day (first scan after the configured hour, Arizona time), push one summary."""
+    """During the day (Arizona time), each scan pushes any NEW maybes as one grouped alert.
+    Overnight finds wait for the first scan after the start hour. Nothing is sent when empty."""
+    import datetime as dt
     d = cfg.get("daily_maybes", {})
-    now_az = datetime.now(timezone.utc).astimezone(__import__("datetime").timezone(
-        __import__("datetime").timedelta(hours=-7)))
-    today = now_az.strftime("%Y-%m-%d")
-    if not d.get("enabled") or now_az.hour < d.get("hour", 7) or state.get("maybes_last") == today:
+    now_az = dt.datetime.now(dt.timezone(dt.timedelta(hours=-7)))
+    start, end = d.get("hours", [7, 22])
+    if not d.get("enabled") or not (start <= now_az.hour < end):
         return
     items = list(state.get("maybes", {}).items())
-    log(f"daily maybes: {len(items)} item(s)")
+    if not items:
+        return
+    log(f"maybes: {len(items)} new item(s)")
     if dry_run:
         return
-    state["maybes_last"] = today
+    today = now_az.strftime("%Y-%m-%d")
     sent = state.setdefault("maybes_sent", {})
     for k, _ in items:
         sent[k] = today
@@ -140,8 +144,6 @@ def send_maybes_digest(cfg: dict, state: dict, dry_run: bool):
     if len(sent) > 5000:
         for k in sorted(sent, key=sent.get)[:2000]:
             sent.pop(k)
-    if not items:
-        return
     import os
     import requests
     topic = (os.getenv(cfg["notify"]["ntfy_topic_env"]) or "").strip()
@@ -151,15 +153,16 @@ def send_maybes_digest(cfg: dict, state: dict, dry_run: bool):
     lines = []
     for _, it in items[:20]:
         p = "FREE" if it["price"] == 0 else f"${it['price']:,.0f}"
-        lines.append(f"• {p} {it['title'][:60]} ({it['where']})\n  {it['url']}")
+        flag = " 📷 photo looks black-face" if it.get("photo_black") else ""
+        lines.append(f"• {p} {it['title'][:60]} ({it['where']}){flag}\n  {it['url']}")
     more = f"\n+{len(items) - 20} more" if len(items) > 20 else ""
     try:
         requests.post("https://ntfy.sh/", timeout=15, json={
             "topic": topic, "priority": 2, "tags": ["mag"],
-            "title": f"🔎 {len(items)} Craigslist maybes (under ${d.get('max_price', 150)}, vague titles)",
+            "title": f"🔎 {len(items)} new Craigslist maybe{'s' if len(items) > 1 else ''} (under ${d.get('max_price', 150)})",
             "message": "\n".join(lines)[:3900] + more})
     except Exception as ex:  # noqa: BLE001
-        log(f"daily maybes push failed: {ex}")
+        log(f"maybes push failed: {ex}")
 
 
 def run_once(args) -> list[Verdict]:
@@ -171,6 +174,10 @@ def run_once(args) -> list[Verdict]:
     seen = state["seen"]
 
     listings = collect(cfg, set(args.sources.split(",")) if args.sources else None, state)
+    watch = state.setdefault("watch", {})
+    now_iso = datetime.now(timezone.utc).isoformat()
+    pd = cfg.get("price_drops", {})
+    drop_pct, drop_min = pd.get("min_drop_pct", 5) / 100, pd.get("min_drop_dollars", 20)
     current, new = [], []
     dupes = set()
     for l in listings:
@@ -180,14 +187,31 @@ def run_once(args) -> list[Verdict]:
             continue
         dupes.add(sig)
         v = estate_verdict(l, cfg) if l.source == "EstateSales.net" else evaluate(l, guide, cfg)
+        tsig = f"{l.source}|{sig[0]}"
         if not v:
+            # Remember the asking price of tracked gear that isn't a deal YET, so that if the
+            # seller lowers it (or reposts it cheaper) the alert says PRICE DROP.
+            if l.price and l.source != "EstateSales.net" and match(l, guide)[0] is not None:
+                rec = {"price": l.price, "t": now_iso}
+                old = watch.get(l.key) or watch.get(tsig)
+                if old and old["price"] > l.price:
+                    rec["was"] = max(old["price"], old.get("was", 0))
+                elif old and old.get("was"):
+                    rec["was"] = old["was"]
+                watch[l.key] = watch[tsig] = rec
             continue
         current.append(v)
         prev = seen.get(l.key)
-        if prev is None:
+        e1, e2 = watch.pop(l.key, None), watch.pop(tsig, None)
+        earlier = e1 or e2
+        was = max([x for x in ((prev or {}).get("price"), (earlier or {}).get("price"),
+                               (earlier or {}).get("was")) if x] or [0])
+        dropped = l.price is not None and was and l.price <= was - max(drop_min, was * drop_pct)
+        if dropped and (prev is None or not prev.get("price") or
+                        l.price <= prev["price"] - max(drop_min, prev["price"] * drop_pct)):
+            v.reason = f"PRICE DROP ${was:,.0f} → ${l.price:,.0f}. " + v.reason
             new.append(v)
-        elif l.price is not None and prev.get("price") and l.price <= prev["price"] * 0.9:
-            v.reason = f"PRICE DROP ${prev['price']:,.0f} → ${l.price:,.0f}. " + v.reason
+        elif prev is None:
             new.append(v)
         seen[l.key] = {"price": l.price, "tier": v.tier, "title": l.title,
                        "first": (prev or {}).get("first", datetime.now(timezone.utc).isoformat())}
@@ -197,13 +221,27 @@ def run_once(args) -> list[Verdict]:
     maybes = state.setdefault("maybes", {})
     for l in listings:
         if l.key not in flagged and l.key not in state.setdefault("maybes_sent", {}) and is_maybe(l, guide, cfg):
-            maybes.setdefault(l.key, {"title": l.title, "price": l.price, "url": l.url, "where": l.location})
+            if l.key not in maybes:
+                black = photocolor.needs_check(l.title, photocolor.is_receiver(l.title), cfg) and \
+                    photocolor.photo_says_black(l.image, log)
+                maybes[l.key] = {"title": l.title, "price": l.price, "url": l.url, "where": l.location,
+                                 "photo_black": black}
     send_maybes_digest(cfg, state, args.dry_run)
+
+    # Free photo color check on NEW receiver alerts whose title doesn't say silver/black.
+    # Only adds a warning, never hides anything.
+    for v in new:
+        if photocolor.needs_check(v.listing.title, photocolor.is_receiver(v.listing.title, v.entry), cfg) \
+                and photocolor.photo_says_black(v.listing.image, log):
+            v.cautions = [c for c in v.cautions if not c.startswith("faceplate color")] + \
+                ["📷 photo looks BLACK-face, check it's a 70s silver/Euro model"]
 
     key = lambda v: (v.rank, -(v.est_profit or 0))  # noqa: E731
     current.sort(key=key)
     new.sort(key=key)
     # Keep the state file from growing forever.
+    for k in [k for k, r in watch.items() if r["t"] < datetime.fromtimestamp(time.time() - 45 * 86400, timezone.utc).isoformat()]:
+        watch.pop(k)
     if len(seen) > 20000:
         for k in sorted(seen, key=lambda k: seen[k]["first"])[:5000]:
             seen.pop(k)
