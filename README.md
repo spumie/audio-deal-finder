@@ -97,13 +97,14 @@ Change `era` to e.g. `[1965, 1985]` any time to widen it.
 3. Each scan reads that topic and scores the forwarded listings.
 
 ## Excluded
-All Nakamichi gear and all car audio (in-dash, head units, "mobile", Pioneer KE/KP car decks, etc.) are skipped via `exclude_words` in `config.yaml`.
+All Nakamichi and McIntosh gear and all car audio (in-dash, head units, "mobile", Pioneer KE/KP car decks, etc.) are skipped via `exclude_words` in `config.yaml`.
 
 ## Tuning
-- **`price_guide.yaml` is the brain.** Its values are starting estimates (Dec 2026), not verified
-  sold comps. Correct a range whenever you learn real prices. You can add a model in one line,
-  for example `- {brand: Pioneer, models: ["SX-1080"], type: receiver, low: 800, high: 1200, keeper: 8}`.
-  A per-model range looks like `"SX-1980=3500-6000"`.
+- **`price_guide.yaml` is the brain, and the "Vintage gear price guide" Claude Sheet is where you edit it**
+  (one model per row). Its values are starting estimates (Dec 2026), not verified sold comps.
+  Correct a range whenever you learn real prices, then ask Claude to "update the scanner".
+  Claude reads the sheet and runs `tools/sheet_to_guide.py`, which checks every row, lists what
+  changed and rewrites `price_guide.yaml`. Don't edit that file by hand: the next sync replaces it.
 - `config.yaml` holds the thresholds, search terms, brands, home location and radius, and the
   junk/part/modern word filters.
 - The models have to appear in the listing **title**. Vague titles like "vintage stereo speakers"
