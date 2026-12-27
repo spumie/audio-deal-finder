@@ -104,7 +104,7 @@ part_words: [tweeter, tweeters, woofer, woofers, drivers, driver, crossover, cro
              # loose drivers and turntable/receiver pieces (Dec 27: Ryan doesn't want parts)
              midrange, midranges, "mid range", "mid-range", fullrange, "full range", "full-range",
              transformer, pulley, capstan, spindle, idler, "idler wheel", strobe, assembly, cam, lever,
-             housing, motor, "removed from", "pulled from", salvaged, "parts:", "re:^(?!.*\\b(?:for|or|and|&|/)\\s*parts\\b)(?!.*\\bparts\\s*(?:or|/|&|and)?\\s*repair).*\\bparts\\b"]
+             housing, motor, "removed from", "pulled from", salvaged, "parts:", "re:^(?!.*\\b(?:for|or|and|&|/|as[\\s-]?is)\\W*parts\\b)(?!.*\\bparts\\s*(?:or|/|&|and)?\\s*repair).*\\bparts\\b"]
 # Title words meaning modern gear: skip it unless it matches the price guide.
 modern_words: ["cd player", "compact disc", dvd, "blu-ray", bluray, "center channel", "home theater",
                "home theatre", surround, "7 channel", "5.1", "7.1", hdmi, "av receiver", "a/v receiver",
@@ -133,7 +133,8 @@ later_model_patterns: ["re:\\bSX[\\s-]?6\\d\\d",  # Pioneer SX-600 series: 70s, 
 
 # Titles with these are valued as non-working units (broken_value_pct of the guide price).
 broken_words: ["for parts", "parts only", "not working", "non working", "non-working", "no sound", "broken",
-               "for repair", "does not work", "doesn't work", "dead", "parts or repair", "parts/repair"]
+               "for repair", "does not work", "doesn't work", "dead", "parts or repair", "parts/repair", "parts repair", "parts and repair",
+               "parts & repair", "parts-repair"]
 
 # Words that lower confidence (still alerted, but marked)
 caution_words: [parts, "not working", "needs work", "needs repair", "needs service", "needs cleaning", "needs tlc", "needs some", "for repair", "as is", "as-is", "untested", "no sound", "broken",

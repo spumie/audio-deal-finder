@@ -193,7 +193,7 @@ def evaluate(listing: Listing, guide: list[GuideEntry], cfg: dict) -> Optional[V
 
     entry, model = match(listing, guide)
     # "Technics SL-1200 with dust cover" is a turntable, not a cover: only look before with/w/+/&.
-    head = re.split(r"\s(?:with|w/|w\.|includes?|including|plus|\+|&)\s", listing.title, maxsplit=1, flags=re.I)[0]
+    head = re.split(r"\s(?:with|w/|w\.|includes?|including|plus|\+|&(?!\s*repair))\s", listing.title, maxsplit=1, flags=re.I)[0]
     is_part = bool(_any(cfg.get("part_words", []), head))
     if is_part:
         entry, model = None, ""
