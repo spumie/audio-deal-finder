@@ -15,7 +15,7 @@ import yaml
 from . import sources
 from .notify import dispatch, line, stars
 from . import photocolor
-from .scoring import TIER_EMOJI, Listing, Verdict, evaluate, is_maybe, load_guide, match
+from .scoring import TIER_EMOJI, Listing, Verdict, evaluate, is_maybe, load_guide, match, _any
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -226,18 +226,26 @@ def run_once(args) -> list[Verdict]:
     maybes = state.setdefault("maybes", {})
     for l in listings:
         if l.key not in flagged and l.key not in state.setdefault("maybes_sent", {}) and is_maybe(l, guide, cfg):
-            if l.key not in maybes:
+            if l.key not in maybes and l.key not in state.setdefault("maybes_black", {}):
                 black = photocolor.needs_check(l.title, photocolor.is_receiver(l.title), cfg) and \
                     photocolor.photo_says_black(l.image, log)
-                maybes[l.key] = {"title": l.title, "price": l.price, "url": l.url, "where": l.location,
-                                 "photo_black": black}
+                if black and not _any(cfg.get("receiver_face", {}).get("euro_words", []), l.title):
+                    state["maybes_black"][l.key] = 1  # black-face receiver: skip, and don't re-check
+                    continue
+                maybes[l.key] = {"title": l.title, "price": l.price, "url": l.url, "where": l.location}
     send_maybes_digest(cfg, state, args.dry_run)
 
     # Free photo color check on NEW receiver alerts whose title doesn't say silver/black.
-    # Only adds a warning, never hides anything.
-    for v in new:
+    # Unidentified receivers (CHECK) whose photo looks black are dropped (Ryan wants silver face only).
+    # Known 70s guide models just get a warning, since the check is wrong on ~1 in 16 silver photos.
+    euro = cfg.get("receiver_face", {}).get("euro_words", [])
+    for v in list(new):
         if photocolor.needs_check(v.listing.title, photocolor.is_receiver(v.listing.title, v.entry), cfg) \
-                and photocolor.photo_says_black(v.listing.image, log):
+                and not _any(euro, v.listing.title) and photocolor.photo_says_black(v.listing.image, log):
+            if v.tier == "CHECK":
+                new.remove(v)
+                current.remove(v)
+                continue
             v.cautions = [c for c in v.cautions if not c.startswith("faceplate color")] + \
                 ["📷 photo looks BLACK-face, check it's a 70s silver/Euro model"]
 
@@ -247,6 +255,8 @@ def run_once(args) -> list[Verdict]:
     # Keep the state file from growing forever.
     for k in [k for k, r in watch.items() if r["t"] < datetime.fromtimestamp(time.time() - 45 * 86400, timezone.utc).isoformat()]:
         watch.pop(k)
+    if len(state.get("maybes_black", {})) > 5000:
+        state["maybes_black"] = {}
     if len(seen) > 20000:
         for k in sorted(seen, key=lambda k: seen[k]["first"])[:5000]:
             seen.pop(k)

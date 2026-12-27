@@ -186,6 +186,9 @@ def evaluate(listing: Listing, guide: list[GuideEntry], cfg: dict) -> Optional[V
         return None
     if _any(cfg.get("modern_words", []), listing.title):
         return None
+    # Later (post-70s) model numbers/features are never wanted, even when a guide model also matches.
+    if _any(cfg.get("later_model_patterns", []), listing.title):
+        return None
     cautions = _any(cfg.get("caution_words", []), text)
 
     entry, model = match(listing, guide)
