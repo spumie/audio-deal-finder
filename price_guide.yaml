@@ -40,12 +40,8 @@
 - {brand: Altec, models: [Malibu], type: speaker, low: 400, high: 900, keeper: 7, bulky: true, years: [1970, 1980]}
 - {brand: Altec, models: [Segovia], type: speaker, low: 400, high: 900, keeper: 7, bulky: true, years: [1970, 1980]}
 - {brand: Bose, models: ['901'], type: speaker, low: 200, high: 450, keeper: 4, years: [1968, 2000]}
-- {brand: Coral, models: [Flat 8], type: speaker, low: 1000, high: 3000, keeper: 9, bulky: true, rare: true, years: [1965, 1979]}
-- {brand: Coral, models: [BX-1000], type: speaker, low: 1000, high: 3000, keeper: 9, bulky: true, rare: true, years: [1965, 1979]}
-- {brand: Coral, models: [X-VII], type: speaker, low: 1000, high: 3000, keeper: 9, bulky: true, rare: true, years: [1965, 1979]}
-- {brand: Coral, models: [X-III], type: speaker, low: 1000, high: 3000, keeper: 9, bulky: true, rare: true, years: [1965, 1979]}
-- {brand: Coral, models: [Beta 10], type: speaker, low: 1000, high: 3000, keeper: 9, bulky: true, rare: true, years: [1965, 1979]}
-- {brand: Coral, models: [DX-11], type: speaker, low: 1000, high: 3000, keeper: 9, bulky: true, rare: true, years: [1965, 1979]}
+- {brand: Coral, models: [BX-1000], type: speaker, low: 300, high: 700, keeper: 7, bulky: true, years: [1969, 1972]}
+- {brand: Coral, models: [X-VII], type: speaker, low: 300, high: 800, keeper: 7, bulky: true, years: [1979, 1984]}
 - {brand: Coral, models: [3-way], type: speaker, low: 200, high: 500, keeper: 6, bulky: true, years: [1965, 1980]}
 - {brand: Coral, models: [three way], type: speaker, low: 200, high: 500, keeper: 6, bulky: true, years: [1965, 1980]}
 - {brand: Coral, models: [CX-], type: speaker, low: 200, high: 500, keeper: 6, bulky: true, years: [1965, 1980]}

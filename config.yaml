@@ -129,7 +129,9 @@ later_model_patterns: ["re:\\bSX[\\s-]?6\\d\\d",  # Pioneer SX-600 series: 70s, 
                        "re:\\bsynergy\\b", "re:\\bcontrol\\s?\\d", "re:\\bSF\\d", "re:\\bHTB\\b",
                        "re:\\bAG[\\s-]?V\\d", "re:\\b9\\d\\dB\\b",
                        "re:\\bVSA[\\s-]?\\d", "re:\\bSA[\\s-]?V\\d", "re:\\bPM[\\s-]?\\d{3}", "re:\\bsynthesi[sz]ed\\b",
-                       "re:\\btimer\\b"]
+                       "re:\\btimer\\b",
+                       # Coral 80s models and bare drivers (Dec 28, Ryan approved)
+                       "re:^(?=.*\\bcoral\\b).*\\b(?:X[\\s-]?(?:III|3)|DX[\\s-]?(?:11|eleven)|beta[\\s-]?10|flat[\\s-]?8)\\b"]
 
 # Titles with these are valued as non-working units (broken_value_pct of the guide price).
 broken_words: ["for parts", "parts only", "not working", "non working", "non-working", "no sound", "broken",
