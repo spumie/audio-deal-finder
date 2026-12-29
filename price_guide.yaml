@@ -301,7 +301,7 @@
 - {brand: Pioneer, models: [M-22], type: amp, low: 500, high: 1600, keeper: 8, years: [1975, 1979]}
 - {brand: Pioneer, models: [M-25], type: amp, low: 500, high: 1600, keeper: 8, years: [1975, 1979]}
 - {brand: Sansui, models: [AU-X1], type: amp, low: 2000, high: 3500, keeper: 10, bulky: true, rare: true, years: [1977, 1980]}
-- {brand: Sansui, models: [AU-X11], type: amp, low: 2000, high: 3500, keeper: 10, bulky: true, rare: true, years: [1977, 1980]}
+- {brand: Sansui, models: [AU-X11], type: amp, low: 2000, high: 3500, keeper: 10, bulky: true, rare: true, years: [1981, 1983]}
 - {brand: Sansui, models: [AU-111], type: amp, low: 2500, high: 4500, keeper: 10, bulky: true, rare: true, years: [1977, 1980]}
 - {brand: Sansui, models: [BA-F1], type: amp, low: 1500, high: 2500, keeper: 10, bulky: true, rare: true, years: [1977, 1980]}
 - {brand: Sansui, models: [AU-919], type: amp, low: 500, high: 1800, keeper: 9, years: [1972, 1979]}

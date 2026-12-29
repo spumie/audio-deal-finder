@@ -131,7 +131,9 @@ later_model_patterns: ["re:\\bSX[\\s-]?6\\d\\d",  # Pioneer SX-600 series: 70s, 
                        "re:\\bVSA[\\s-]?\\d", "re:\\bSA[\\s-]?V\\d", "re:\\bPM[\\s-]?\\d{3}", "re:\\bsynthesi[sz]ed\\b",
                        "re:\\btimer\\b",
                        # Coral 80s models and bare drivers (Dec 28, Ryan approved)
-                       "re:^(?=.*\\bcoral\\b).*\\b(?:X[\\s-]?(?:III|3)|DX[\\s-]?(?:11|eleven)|beta[\\s-]?10|flat[\\s-]?8)\\b"]
+                       "re:^(?=.*\\bcoral\\b).*\\b(?:X[\\s-]?(?:III|3)|DX[\\s-]?(?:11|eleven)|beta[\\s-]?10|flat[\\s-]?8)\\b",
+                       # Sansui 80s+ amp lines (AU-D, AU-G, AU-alpha, AU-X other than the 1978 AU-X1)
+                       "re:\\bAU[\\s-]?(?:D\\d|G\\d|α|a\\d{3}|alpha|X(?!1\\b)\\d)"]
 
 # Titles with these are valued as non-working units (broken_value_pct of the guide price).
 broken_words: ["for parts", "parts only", "not working", "non working", "non-working", "no sound", "broken",
